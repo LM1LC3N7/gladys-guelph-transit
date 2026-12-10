@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-10
+
 ### Fixed
 
 - Line status widget: the title showed "[object Object]".
@@ -44,5 +46,6 @@ the notes of the version's GitHub Release.
 - The attribution statement of the Open Government Licence – City of Guelph
   in the docs, the manifest and at the end of the status line.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-guelph-transit/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/LM1LC3N7/gladys-guelph-transit/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/LM1LC3N7/gladys-guelph-transit/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/LM1LC3N7/gladys-guelph-transit/releases/tag/v0.1.1

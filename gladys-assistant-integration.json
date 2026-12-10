@@ -1,10 +1,10 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Guelph Transit",
+  "name": "Guelph Bus Departures",
   "description": {
-    "en": "Next Guelph Transit (Ontario) bus departures in real time, 99 Mainline status. Unofficial.",
-    "fr": "Prochains passages Guelph Transit (Ontario) en temps réel, état de la 99 Mainline. Non officielle."
+    "en": "Next Guelph (Ontario) bus departures in real time, 99 Mainline status. Unofficial.",
+    "fr": "Prochains passages à Guelph (Ontario) en temps réel, état de la 99 Mainline. Non officielle."
   },
   "version": "0.1.0",
   "docker_image": "ghcr.io/lm1lc3n7/gladys-guelph-transit:0.1.0",
@@ -23,8 +23,8 @@
         "fr": "Démarrer en 2 minutes"
       },
       "description": {
-        "en": "1. Check that your house has an address in Gladys (Settings → Houses). 2. Save this page. 3. Open the “Discover” tab of this integration and press “Add” on the stops near your home. That's it: you get the next departures right away. The Guelph Transit real time and the 99 Mainline status come with it, without any key. Contains information licensed under the Open Government Licence – City of Guelph.",
-        "fr": "1. Vérifiez que votre maison a une adresse dans Gladys (Paramètres → Maisons). 2. Enregistrez cette page. 3. Ouvrez l’onglet « Découverte » de cette intégration et cliquez sur « Ajouter » sur les arrêts près de chez vous. C’est tout : vous avez tout de suite les prochains passages. Le temps réel Guelph Transit et l’état de la 99 Mainline sont inclus, sans aucune clé. « Contains information licensed under the Open Government Licence – City of Guelph » (contient des informations sous la Licence du gouvernement ouvert de la Ville de Guelph)."
+        "en": "1. Check that your house has an address in Gladys (Settings → Houses). 2. Save this page. 3. Open the “Discover” tab of this integration and press “Add” on the stops near your home. That's it: you get the next departures right away. The Guelph bus real time and the 99 Mainline status come with it, without any key. Contains information licensed under the Open Government Licence – City of Guelph.",
+        "fr": "1. Vérifiez que votre maison a une adresse dans Gladys (Paramètres → Maisons). 2. Enregistrez cette page. 3. Ouvrez l’onglet « Découverte » de cette intégration et cliquez sur « Ajouter » sur les arrêts près de chez vous. C’est tout : vous avez tout de suite les prochains passages. Le temps réel des bus de Guelph et l’état de la 99 Mainline sont inclus, sans aucune clé. « Contains information licensed under the Open Government Licence – City of Guelph » (contient des informations sous la Licence du gouvernement ouvert de la Ville de Guelph)."
       },
       "links": [
         {
@@ -44,8 +44,8 @@
         {
           "url": "https://explore.guelph.ca/pages/transit-gtfs-data",
           "label": {
-            "en": "Guelph Transit data (City of Guelph open data)",
-            "fr": "Données Guelph Transit (données ouvertes de la Ville de Guelph)"
+            "en": "Guelph data (City of Guelph open data)",
+            "fr": "Données de Guelph (données ouvertes de la Ville de Guelph)"
           }
         },
         {
@@ -89,8 +89,8 @@
         "fr": "Lignes"
       },
       "description": {
-        "en": "The status of the 99 Mainline, from the Guelph Transit service alerts (detours and stop closures).",
-        "fr": "L’état de la 99 Mainline, d’après les alertes de service Guelph Transit (détours et arrêts fermés)."
+        "en": "The status of the 99 Mainline, from the Guelph service alerts (detours and stop closures).",
+        "fr": "L’état de la 99 Mainline, d’après les alertes de service de Guelph (détours et arrêts fermés)."
       }
     },
     {
@@ -101,8 +101,8 @@
         "fr": "Surveiller les lignes"
       },
       "description": {
-        "en": "Creates a \"Guelph Transit – Mainline\" device with the status of the 99 Mainline.",
-        "fr": "Crée un appareil « Guelph Transit – Mainline » avec l’état de la 99 Mainline."
+        "en": "Creates a \"Guelph – Mainline\" device with the status of the 99 Mainline.",
+        "fr": "Crée un appareil « Guelph – Mainline » avec l’état de la 99 Mainline."
       },
       "required": false,
       "default": true
@@ -448,8 +448,8 @@
           "key": "message",
           "type": "string",
           "label": {
-            "en": "Guelph Transit message",
-            "fr": "Message Guelph Transit"
+            "en": "Guelph message",
+            "fr": "Message Guelph"
           }
         }
       ]
@@ -531,6 +531,14 @@
             "en": "Upcoming departures",
             "fr": "Passages à venir"
           }
+        },
+        {
+          "key": "attribution",
+          "type": "string",
+          "label": {
+            "en": "Data source",
+            "fr": "Source des données"
+          }
         }
       ]
     },
@@ -594,8 +602,8 @@
           "key": "message",
           "type": "string",
           "label": {
-            "en": "Guelph Transit message",
-            "fr": "Message Guelph Transit"
+            "en": "Guelph message",
+            "fr": "Message Guelph"
           }
         },
         {
@@ -605,6 +613,14 @@
             "en": "Normal service",
             "fr": "Service normal"
           }
+        },
+        {
+          "key": "attribution",
+          "type": "string",
+          "label": {
+            "en": "Data source",
+            "fr": "Source des données"
+          }
         }
       ]
     }
@@ -613,8 +629,8 @@
     {
       "key": "departures",
       "label": {
-        "en": "Guelph Transit departures",
-        "fr": "Passages Guelph Transit"
+        "en": "Guelph bus departures",
+        "fr": "Passages bus Guelph"
       },
       "description": {
         "en": "The next departures of a watched stop.",
@@ -637,12 +653,12 @@
     {
       "key": "line_status",
       "label": {
-        "en": "Guelph Transit Mainline",
-        "fr": "Mainline Guelph Transit"
+        "en": "Guelph Mainline",
+        "fr": "Mainline Guelph"
       },
       "description": {
-        "en": "The status of the 99 Mainline, with the Guelph Transit alerts.",
-        "fr": "L’état de la 99 Mainline, avec les alertes Guelph Transit."
+        "en": "The status of the 99 Mainline, with the Guelph alerts.",
+        "fr": "L’état de la 99 Mainline, avec les alertes de Guelph."
       },
       "icon": "activity"
     }

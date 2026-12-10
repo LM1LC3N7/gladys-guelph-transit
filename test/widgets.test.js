@@ -65,6 +65,8 @@ test('the departures board is valid and capped', async () => {
   const board = content.components.find((component) => component.type === 'status');
   assert.equal(board.items.length, 8);
   assert.equal(board.items[3].color, 'warning');
+  // The licence's mention closes the card.
+  assert.equal(content.components.at(-1).text.en, 'Data: City of Guelph (OGL)');
 });
 
 test('the line card is valid, and truncates a long message to the budget', async () => {
@@ -76,6 +78,8 @@ test('the line card is valid, and truncates a long message to the budget', async
     status.items.map((item) => item.color),
     ['danger'],
   );
+  // One body text, the mention of the data at its end.
+  assert.match(content.components.at(-1).text.fr, / Données : Ville de Guelph \(OGL\)$/);
   // No bike share in Guelph: no bike card.
   assert.deepEqual(Object.keys(WIDGETS).sort(), ['departures', 'line_status']);
 });
@@ -130,11 +134,15 @@ test('a scheduled board is grey, marked "~", and asks for no key', () => {
   const board = content.components.find((component) => component.type === 'status');
   assert.equal(board.items[0].color, 'neutral');
   assert.match(board.items[0].value, /^~5 min$/);
-  assert.equal(content.components.at(-1).text.fr, '~ horaire prévu.');
+  assert.equal(
+    content.components.at(-1).text.fr,
+    '~ horaire prévu. Données : Ville de Guelph (OGL)',
+  );
 });
 
 test('an empty board says so', () => {
   const content = departuresContent('Arrêt', []);
   assertValid(content);
   assert.match(content.components[1].text.fr, /Aucun passage/);
+  assert.match(content.components[1].text.en, /Data: City of Guelph \(OGL\)$/);
 });

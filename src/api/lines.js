@@ -155,22 +155,26 @@ export function parseAlerts(feed, { language, now = Date.now() }) {
     if (alert.effect === ALERT_EFFECT.ACCESSIBILITY_ISSUE) continue;
     if (alert.effect === ALERT_EFFECT.NO_EFFECT) continue;
     if (!isActive(alert, nowSeconds)) continue;
-    const affected = new Set(
-      (alert.informedEntities ?? [])
-        // A route entity names the line; one with a stop too counts only on
-        // a network that names its detours that way (NETWORK.realtime).
-        .filter(
-          (entity) =>
-            entity.routeId && (!entity.stopId || NETWORK.realtime.stopAlertsCountForLines),
-        )
-        .map((entity) => lineOfRoute(entity.routeId))
-        .filter(Boolean),
-    );
+    // A route entity names the line; one with a stop too counts only on a
+    // network that names its detours that way (NETWORK.realtime), and then as
+    // a notice: a closed stop is not a line out of service.
+    const affected = new Map();
+    for (const entity of alert.informedEntities ?? []) {
+      if (!entity.routeId) continue;
+      if (entity.stopId && !NETWORK.realtime.stopAlertsCountForLines) continue;
+      const id = lineOfRoute(entity.routeId);
+      if (!id) continue;
+      affected.set(id, (affected.get(id) ?? true) && Boolean(entity.stopId));
+    }
     if (affected.size === 0) continue;
-    const status = classifyAlert(alert);
+    const classified = classifyAlert(alert);
     const message =
       pickText(alert.headerText, language) || pickText(alert.descriptionText, language);
-    for (const id of affected) {
+    for (const [id, stopOnly] of affected) {
+      const status =
+        stopOnly && SEVERITY[classified] > SEVERITY[LINE_STATUS.NOTICE]
+          ? LINE_STATUS.NOTICE
+          : classified;
       const line = lines.get(id);
       if (SEVERITY[status] > SEVERITY[line.status]) line.status = status;
       if (message && !line.messages.some((entry) => entry.text === message)) {

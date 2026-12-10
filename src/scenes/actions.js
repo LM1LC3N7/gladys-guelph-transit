@@ -53,6 +53,7 @@ const RAW_SCENE_ACTIONS = {
       following_minutes: following?.minutes ?? null,
       summary: formatSummary(departures.slice(0, config.max_departures), config.language),
       count: departures.length,
+      attribution: NETWORK.attributionShort[config.language],
     };
   },
 
@@ -75,6 +76,7 @@ const RAW_SCENE_ACTIONS = {
       status_label: STATUS_LABELS[line.status][config.language],
       message: line.message,
       normal: line.status === 'normal',
+      attribution: NETWORK.attributionShort[config.language],
     };
   },
 };

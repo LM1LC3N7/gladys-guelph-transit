@@ -43,7 +43,7 @@ const config = normalizeConfig({ stops: '103', language: 'fr', max_departures: 2
 function createdGladys() {
   const gladys = createFakeGladys();
   gladys.devices = [
-    { external_id: LINES_ID, name: 'Guelph Transit – Mainline', params: [] },
+    { external_id: LINES_ID, name: 'Guelph – Mainline', params: [] },
     {
       external_id: STOP_ID,
       name: 'Bus stop',

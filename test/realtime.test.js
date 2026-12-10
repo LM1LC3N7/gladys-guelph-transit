@@ -23,6 +23,7 @@ import {
 import { GtfsRealtimeDecodeError } from '../src/api/gtfsRealtime.js';
 import { NETWORK } from '../src/network.js';
 import { encodeFeed } from './helpers/gtfsRealtimeEncoder.js';
+import { clearPauses } from '../src/api/http.js';
 import { restoreFetch, stubFetch } from './helpers/stubFetch.js';
 
 const NOW_MS = 1_760_100_000_000;
@@ -377,4 +378,30 @@ test('a feed request that never settles holds the next one 15 s at most', async 
   t.mock.timers.tick(1);
   assert.deepEqual([...(await second)], [7]);
   assert.equal(asked.length, 2);
+});
+
+test('a feed body cut after its headers is said as unreachable, not as a raw timeout', async () => {
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          controller.enqueue(new Uint8Array([1, 2]));
+          controller.error(
+            new DOMException('The operation was aborted due to timeout', 'TimeoutError'),
+          );
+        },
+      }),
+      { status: 200 },
+    );
+  try {
+    await assert.rejects(readFeed(config, NETWORK.realtime.alertsUrl, 'alerts'), (err) => {
+      assert.ok(err instanceof RealtimeApiError, String(err));
+      assert.match(err.message, /^Guelph alerts feed unreachable/);
+      return true;
+    });
+  } finally {
+    globalThis.fetch = realFetch;
+    clearPauses();
+  }
 });

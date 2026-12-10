@@ -1,22 +1,23 @@
-# Guelph Transit for Gladys
+# Guelph Bus Departures for Gladys
 
 External integration for [Gladys Assistant](https://gladysassistant.com) that
-brings Guelph Transit (the bus service of the City of Guelph, Ontario) into
+brings the buses of Guelph Transit (the bus service of the City of Guelph, Ontario) into
 your smart home:
 
-- **next Guelph Transit bus departures in real time** for every stop;
+- **next Guelph bus departures in real time** for every stop;
 - **status of the 99 Mainline**, from the Guelph Transit service alerts
   (detours and stop closures).
 
 **Nothing to configure, no key, no account:** the integration reads the
 location of the house from Gladys and offers the closest stops in the
-Discover tab, named the way people know them ("Guelph Transit – Gordon at
+Discover tab, named the way people know them ("Guelph – Gordon at
 Kortright southbound (99 → Woodlawn Smart Centre)").
 
 **Unofficial**: not affiliated with, nor approved or endorsed by, the City of
-Guelph. Guelph Transit and its logo are trademarks of the City of Guelph; no
-Guelph Transit or City logo is used (the City of Guelph Open Government
-Licence excludes its names, crests, logos, official symbols and trademarks).
+Guelph. The names and logos of Guelph Transit and the City of Guelph are reserved by
+the City, and the licence does not grant them: no such logo is used (the City
+of Guelph Open Government Licence excludes its names, crests, logos, official
+symbols and trademarks).
 
 Contains information licensed under the Open Government Licence – City of
 Guelph ([licence](https://explore.guelph.ca/pages/open-data-license)).

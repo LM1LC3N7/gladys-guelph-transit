@@ -1,11 +1,12 @@
-# Guelph Transit
+# Guelph Bus Departures
 
-The **next Guelph Transit bus departures** in real time and the **status of
+The **next Guelph bus departures** in real time and the **status of
 the 99 Mainline** near your home, in Gladys.
 
 Unofficial integration: it is not affiliated with, nor approved or endorsed
-by, the City of Guelph. Guelph Transit and its logo are trademarks of the City
-of Guelph. The integration carries no Guelph Transit or City logo: the Open
+by, the City of Guelph. The names and logos of Guelph Transit and of the City
+are reserved by the City of Guelph, and the licence does not grant them. The
+integration carries no Guelph Transit or City logo: the Open
 Government Licence – City of Guelph does not cover its names, crests, logos,
 official symbols or trademarks.
 
@@ -28,8 +29,8 @@ create, no key**.
    **Save**, without filling anything in.
 3. Open the **Discover** tab of the integration. The 3 stops closest to your
    home are offered there, with their name and the direction of their routes,
-   e.g. "Guelph Transit – Gordon at Kortright southbound (99 → Mainline
-   Southbound)", as well as the **Guelph Transit – Mainline** device. Press
+   e.g. "Guelph – Gordon at Kortright southbound (99 → Mainline
+   Southbound)", as well as the **Guelph – Mainline** device. Press
    **Add** on each one you want.
 
 That's it. You now get the **next departures** at each stop and the status of
@@ -38,16 +39,16 @@ the 99 Mainline.
 The message at the top of the configuration page tells you what to do next.
 For example: "Ready: 3 stops and the lines to add. Open the Discover tab…".
 
-Device names start with **Guelph Transit –**, so they are easy to find in the
+Device names start with **Guelph –**, so they are easy to find in the
 device list of Gladys. You can rename them freely in Gladys.
 
 ### Showing the departures on the dashboard
 
 1. Open the dashboard, then press **Edit**.
-2. Add a widget and choose **Guelph Transit departures**.
+2. Add a widget and choose **Guelph bus departures**.
 3. Choose the stop, then save.
 
-The **Guelph Transit Mainline** widget is added the same way.
+The **Guelph Mainline** widget is added the same way.
 
 Departures tracked in real time are green. Scheduled times carry a **~** and
 are grey: "~12 min" means "scheduled in 12 minutes".
@@ -132,7 +133,7 @@ Routes are named the way they are signed: `1`, `99`, `50U`, `EdiCol`.
 - **Next departures**: a summary, e.g. `99 3 min · 7 11 min`.
 
 **Mainline:** for the 99 Mainline, a **status** (`Normal`, `Disrupted`,
-`Notice` or `Unknown`) and the **message** of the Guelph Transit alert. No
+`Notice` or `Unknown`) and the **message** of the Guelph alert. No
 service, reduced service or major delays are a disruption; a detour or any
 other announcement is a notice. Guelph Transit posts its detours and stop
 closures by route and stop ("Stop closure on 99 Mainline Northbound"): they
@@ -160,17 +161,17 @@ then.
 
 ## Troubleshooting
 
-| Message or symptom                                         | What to do                                                                                             |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| "set the address of your house"                            | _Settings → Houses_: place the house on the map, then save the configuration of the integration again. |
-| "Gladys did not share the location of your house"          | Reinstall the integration and accept the location access, or type stop numbers.                        |
-| Nothing in the Discover tab                                | Read the message of the configuration page: it says what is missing.                                   |
-| "Stop … is not in the Guelph Transit stop list"            | Check the number on the sign. A brand new stop comes with the next version of the integration.         |
-| "Guelph Transit did not answer well lately: next try in …" | Nothing to do: the integration tries again by itself at that time; the devices show 999 / `Unknown`.   |
-| A stop stays at 999                                        | No departure coming (at night, on Sundays for some routes), or a route filter matching no route.       |
-| A departure without its route number                       | Right after a Guelph Transit service change: the route numbers come back within the hour.              |
-| "The Guelph Transit real-time feed has been frozen for …"  | The server serves an old file: nothing to do, the board comes back when it moves again.                |
-| "Guelph Transit route numbers not known yet"               | Right after a service change, on a stop with a route filter: back within the hour.                     |
+| Message or symptom                                 | What to do                                                                                             |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| "set the address of your house"                    | _Settings → Houses_: place the house on the map, then save the configuration of the integration again. |
+| "Gladys did not share the location of your house"  | Reinstall the integration and accept the location access, or type stop numbers.                        |
+| Nothing in the Discover tab                        | Read the message of the configuration page: it says what is missing.                                   |
+| "Stop … is not in the Guelph stop list"            | Check the number on the sign. A brand new stop comes with the next version of the integration.         |
+| "Guelph did not answer well lately: next try in …" | Nothing to do: the integration tries again by itself at that time; the devices show 999 / `Unknown`.   |
+| A stop stays at 999                                | No departure coming (at night, on Sundays for some routes), or a route filter matching no route.       |
+| A departure without its route number               | Right after a Guelph Transit service change: the route numbers come back within the hour.              |
+| "The Guelph real-time feed has been frozen for …"  | The server serves an old file: nothing to do, the board comes back when it moves again.                |
+| "Guelph route numbers not known yet"               | Right after a service change, on a stop with a route filter: back within the hour.                     |
 
 ## Privacy, data and licences
 
@@ -184,7 +185,8 @@ then.
   table of the day, the real time and the alerts. The information comes "as
   is", without any warranty from the City of Guelph. The statement is also
   shown at the end of the status line of the integration.
-- Guelph Transit and its logo are trademarks of the City of Guelph; this
+- The names and logos of Guelph Transit and of the City are reserved by the
+  City of Guelph, which the licence does not grant; this
   integration is unofficial, not affiliated with nor approved or endorsed by
   it, and carries none of its logos.
 - Directions and stop descriptions: [Transitous](https://transitous.org/sources/),

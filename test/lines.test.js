@@ -84,6 +84,28 @@ test('Guelph Transit names its stop closures by route and stops: a notice on the
   assert.equal(statuses(stopOnly).mainline, LINE_STATUS.NORMAL);
 });
 
+test('a closed stop is a notice for the line, never a disruption of all of it', () => {
+  const entities = [{ routeId: routeOf('mainline'), stopId: '1606' }];
+  for (const severity of [{ effect: 1 }, { effect: 2 }, { effect: 4, severity: 4 }]) {
+    const status = read([
+      lineAlert('mainline', 'Stop 1606 closed', { ...severity, informedEntities: entities }),
+    ]);
+    assert.equal(statuses(status).mainline, LINE_STATUS.NOTICE, JSON.stringify(severity));
+  }
+  // The same alert on the route alone disrupts the line; one route entity
+  // among the stop ones is enough.
+  assert.equal(
+    statuses(read([lineAlert('mainline', 'No service')])).mainline,
+    LINE_STATUS.DISRUPTED,
+  );
+  const both = read([
+    lineAlert('mainline', 'No service', {
+      informedEntities: [{ routeId: routeOf('mainline') }, ...entities],
+    }),
+  ]);
+  assert.equal(statuses(both).mainline, LINE_STATUS.DISRUPTED);
+});
+
 test('a detour is a notice, the worst status wins, messages of that status only', () => {
   const status = read([
     lineAlert('mainline', 'Detour on 99 Mainline Southbound', {

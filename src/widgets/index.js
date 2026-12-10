@@ -73,6 +73,7 @@ const BOARD_ROWS = 8;
 // validateWidgetContent): a body text holds 300 characters, a heading 40.
 const BODY_MAX = 300;
 const HEADING_MAX = 40;
+const CAPTION_MAX = 80;
 
 const { NEUTRAL, SUCCESS, WARNING, DANGER, INFO } = WIDGET_COLORS;
 
@@ -106,6 +107,22 @@ function messageContent(ttlSeconds, message) {
   };
 }
 
+/**
+ * The licence asks for its mention wherever the data is shown. A card holds
+ * two texts at most (the heading and one more): the mention ends that one.
+ * @param {string | { en: string, fr: string }} text
+ * @param {number} [max] the budget of the text, the mention included
+ */
+function withAttribution(text, max = Infinity) {
+  const one = (value, language) => {
+    const mention = NETWORK.attributionShort[language];
+    return `${truncate(value, max - mention.length - 1)} ${mention}`;
+  };
+  return typeof text === 'string'
+    ? { en: one(text, 'en'), fr: one(text, 'fr') }
+    : { en: one(text.en, 'en'), fr: one(text.fr, 'fr') };
+}
+
 const heading = (name) => ({
   type: 'text',
   variant: WIDGET_TEXT_VARIANTS.HEADING,
@@ -133,7 +150,10 @@ export function departuresContent(name, departures) {
     components.push({
       type: 'text',
       variant: WIDGET_TEXT_VARIANTS.BODY,
-      text: { en: 'No upcoming departure.', fr: 'Aucun passage à venir.' },
+      text: withAttribution(
+        { en: 'No upcoming departure.', fr: 'Aucun passage à venir.' },
+        BODY_MAX,
+      ),
     });
     return { ttl_seconds: TTL_SECONDS[WIDGET_KEYS.DEPARTURES], components };
   }
@@ -163,21 +183,22 @@ export function departuresContent(name, departures) {
           : SUCCESS,
     })),
   });
-  if (scheduled) {
-    components.push({
-      type: 'text',
-      variant: WIDGET_TEXT_VARIANTS.CAPTION,
-      // An open feed needs no key: its scheduled times are the stops it
-      // leaves out (the TTC subway), which no key would change.
-      text:
-        NETWORK.realtime && !NETWORK.realtime.keyless
-          ? {
-              en: `~ scheduled time. Add a ${NETWORK.operator} key for real time.`,
-              fr: `~ horaire prévu. Ajoutez une clé ${NETWORK.operator} pour le temps réel.`,
-            }
-          : { en: '~ scheduled time.', fr: '~ horaire prévu.' },
-    });
-  }
+  // The caption (the board is scheduled, or the data's mention) closes the card.
+  // An open feed needs no key: its scheduled times are the stops it leaves
+  // out (the TTC subway), which no key would change.
+  const note = !scheduled
+    ? { en: '', fr: '' }
+    : NETWORK.realtime && !NETWORK.realtime.keyless
+      ? {
+          en: `~ scheduled time. Add a ${NETWORK.operator} key for real time.`,
+          fr: `~ horaire prévu. Ajoutez une clé ${NETWORK.operator} pour le temps réel.`,
+        }
+      : { en: '~ scheduled time.', fr: '~ horaire prévu.' };
+  components.push({
+    type: 'text',
+    variant: WIDGET_TEXT_VARIANTS.CAPTION,
+    text: scheduled ? withAttribution(note, CAPTION_MAX) : NETWORK.attributionShort,
+  });
   return { ttl_seconds: TTL_SECONDS[WIDGET_KEYS.DEPARTURES], components };
 }
 
@@ -223,27 +244,36 @@ export function lineStatusContent(status) {
       color: LINE_COLORS[line.status],
     })),
   });
-  for (const line of status.lines) {
-    if (line.status === LINE_STATUS.NORMAL || !line.message) continue;
+  // A card holds one body text: the first message, the mention of the data at its end.
+  const spoken = status.lines.find((line) => line.status !== LINE_STATUS.NORMAL && line.message);
+  if (spoken) {
     components.push({
       type: 'text',
       variant: WIDGET_TEXT_VARIANTS.BODY,
       // The message is in the language of the configuration (a text feature
       // holds one string); the line name follows the viewer's.
-      text: {
-        en: truncate(`${line.name.en}: ${line.message}`, BODY_MAX),
-        fr: truncate(`${line.name.fr} : ${line.message}`, BODY_MAX),
-      },
+      text: withAttribution(
+        {
+          en: `${spoken.name.en}: ${spoken.message}`,
+          fr: `${spoken.name.fr} : ${spoken.message}`,
+        },
+        BODY_MAX,
+      ),
     });
-  }
-  if (status.lines.every((line) => line.status === LINE_STATUS.UNKNOWN)) {
+  } else {
+    const none = status.lines.every((line) => line.status === LINE_STATUS.UNKNOWN);
     components.push({
       type: 'text',
       variant: WIDGET_TEXT_VARIANTS.CAPTION,
-      text: {
-        en: `${NETWORK.operator} published no status for the lines.`,
-        fr: `${NETWORK.operator} n’a publié aucun état pour les lignes.`,
-      },
+      text: none
+        ? withAttribution(
+            {
+              en: `${NETWORK.operator} published no status for the lines.`,
+              fr: `${NETWORK.operator} n’a publié aucun état pour les lignes.`,
+            },
+            CAPTION_MAX,
+          )
+        : NETWORK.attributionShort,
     });
   }
   return { ttl_seconds: TTL_SECONDS[WIDGET_KEYS.LINE_STATUS], components };

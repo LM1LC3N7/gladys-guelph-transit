@@ -51,8 +51,8 @@ test('the closest stops are suggested, named the way people know them', async ()
 
   // Without typing anything, the Discovery screen offers them.
   const names = buildDiscoveredDevices(gladys, config).map((device) => device.name);
-  assert.match(names[0], /^Guelph Transit – Gordon at Kortright southbound/);
-  assert.ok(names.every((name) => name.startsWith('Guelph Transit – ')));
+  assert.match(names[0], /^Guelph – Gordon at Kortright southbound/);
+  assert.ok(names.every((name) => name.startsWith('Guelph – ')));
 });
 
 test('no located house, no permission, nothing wanted: each has its own status', async () => {
@@ -86,7 +86,7 @@ test('a name the user typed is never prefixed', async () => {
   await refreshSuggestions(gladys, config);
   assert.deepEqual(
     buildDiscoveredDevices(gladys, config).map((device) => device.name),
-    ['Guelph Transit – Mainline', 'My bus', 'Guelph Transit – Gordon at Stone southbound'],
+    ['Guelph – Mainline', 'My bus', 'Guelph – Gordon at Stone southbound'],
   );
 });
 

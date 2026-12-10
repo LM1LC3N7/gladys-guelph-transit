@@ -1,11 +1,11 @@
-# Guelph Transit
+# Passages de bus Guelph
 
-Les **prochains passages des bus Guelph Transit** en temps réel et l’**état
+Les **prochains passages des bus de Guelph** en temps réel et l’**état
 de la 99 Mainline** près de chez vous, dans Gladys.
 
 Intégration non officielle : elle n’est ni affiliée à la Ville de Guelph, ni
-approuvée ou soutenue par elle. Guelph Transit et son logo sont des marques de
-la Ville de Guelph. L’intégration ne porte aucun logo de Guelph Transit ni de
+approuvée ou soutenue par elle. Les noms et logos de Guelph Transit et de la Ville
+sont réservés par la Ville de Guelph, et la licence ne les accorde pas. L’intégration ne porte aucun logo de Guelph Transit ni de
 la Ville : la Licence du gouvernement ouvert de la Ville de Guelph n’en couvre
 ni les noms, ni les armoiries, ni les logos, ni les symboles officiels, ni les
 marques.
@@ -31,8 +31,8 @@ Aucune connaissance technique, aucun compte : **rien à créer, aucune clé**.
    configuration et cliquez sur **Enregistrer**, sans rien remplir.
 3. Ouvrez l’onglet **Découverte** de l’intégration. Les 3 arrêts les plus
    proches de chez vous y sont proposés, avec leur nom et la direction de leurs
-   lignes, ex. « Guelph Transit – Gordon at Kortright southbound (99 →
-   Mainline Southbound) », ainsi que l’appareil **Guelph Transit –
+   lignes, ex. « Guelph – Gordon at Kortright southbound (99 →
+   Mainline Southbound) », ainsi que l’appareil **Guelph –
    Mainline**. Cliquez sur **Ajouter** pour chacun de ceux que vous voulez.
 
 C’est tout. Vous avez les **prochains passages** à chaque arrêt et l’état de
@@ -42,17 +42,17 @@ Le message en haut de la page de configuration dit quoi faire ensuite. Par
 exemple : « Prêt : 3 arrêts et les lignes à ajouter. Ouvrez l’onglet
 « Découverte »… ».
 
-Les noms des appareils commencent par **Guelph Transit –** : faciles à
+Les noms des appareils commencent par **Guelph –** : faciles à
 retrouver dans la liste des appareils de Gladys. Vous pouvez les renommer
 librement dans Gladys.
 
 ### Afficher les passages sur le tableau de bord
 
 1. Ouvrez le tableau de bord, puis cliquez sur **Modifier**.
-2. Ajoutez un widget et choisissez **Passages Guelph Transit**.
+2. Ajoutez un widget et choisissez **Passages bus Guelph**.
 3. Choisissez l’arrêt, puis enregistrez.
 
-Le widget **Mainline Guelph Transit** s’ajoute de la même façon.
+Le widget **Mainline Guelph** s’ajoute de la même façon.
 
 Les passages suivis en temps réel sont en vert. Les horaires prévus portent un
 **~** et sont en gris : « ~12 min » veut dire « prévu dans 12 minutes ».
@@ -171,17 +171,17 @@ changement de service) : elle n’est alors jamais affichée `Normal`.
 
 ## Dépannage
 
-| Message ou symptôme                                                   | Que faire                                                                                                   |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| « indiquez l’adresse de votre maison »                                | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.       |
-| « Gladys n’a pas partagé la position de votre maison »                | Réinstallez l’intégration en acceptant l’accès à la position, ou tapez des numéros d’arrêt.                 |
-| Rien dans l’onglet Découverte                                         | Lisez le message de la page de configuration : il dit ce qui manque.                                        |
-| « L’arrêt … n’est pas dans la liste des arrêts Guelph Transit »       | Vérifiez le numéro sur le panneau. Un tout nouvel arrêt arrive avec la version suivante de l’intégration.   |
-| « Guelph Transit a mal répondu ces derniers temps : prochain essai… » | Rien à faire : l’intégration réessaie seule à ce moment ; les appareils affichent 999 / `Inconnu`.          |
-| Un arrêt reste à 999                                                  | Aucun passage à venir (la nuit, le dimanche pour certaines lignes), ou un filtre qui ne garde aucune ligne. |
-| Un passage sans son numéro de ligne                                   | Juste après un changement de service Guelph Transit : les numéros reviennent dans l’heure.                  |
-| « Le flux temps réel Guelph Transit est figé depuis … »               | Le serveur sert un vieux fichier : rien à faire, le tableau revient quand il bouge de nouveau.              |
-| « Numéros de ligne Guelph Transit pas encore connus »                 | Juste après un changement de service, sur un arrêt filtré : retour dans l’heure.                            |
+| Message ou symptôme                                           | Que faire                                                                                                   |
+| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| « indiquez l’adresse de votre maison »                        | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.       |
+| « Gladys n’a pas partagé la position de votre maison »        | Réinstallez l’intégration en acceptant l’accès à la position, ou tapez des numéros d’arrêt.                 |
+| Rien dans l’onglet Découverte                                 | Lisez le message de la page de configuration : il dit ce qui manque.                                        |
+| « L’arrêt … n’est pas dans la liste des arrêts Guelph »       | Vérifiez le numéro sur le panneau. Un tout nouvel arrêt arrive avec la version suivante de l’intégration.   |
+| « Guelph a mal répondu ces derniers temps : prochain essai… » | Rien à faire : l’intégration réessaie seule à ce moment ; les appareils affichent 999 / `Inconnu`.          |
+| Un arrêt reste à 999                                          | Aucun passage à venir (la nuit, le dimanche pour certaines lignes), ou un filtre qui ne garde aucune ligne. |
+| Un passage sans son numéro de ligne                           | Juste après un changement de service Guelph Transit : les numéros reviennent dans l’heure.                  |
+| « Le flux temps réel Guelph est figé depuis … »               | Le serveur sert un vieux fichier : rien à faire, le tableau revient quand il bouge de nouveau.              |
+| « Numéros de ligne Guelph pas encore connus »                 | Juste après un changement de service, sur un arrêt filtré : retour dans l’heure.                            |
 
 ## Vie privée, données et licences
 
@@ -197,7 +197,7 @@ changement de service) : elle n’est alors jamais affichée `Normal`.
   les alertes. Les informations sont fournies « telles quelles », sans
   garantie de la Ville de Guelph. La mention est aussi affichée à la fin de la
   ligne d’état de l’intégration.
-- Guelph Transit et son logo sont des marques de la Ville de Guelph ; cette
+- Les noms et logos de Guelph Transit et de la Ville sont réservés par la Ville de Guelph, la licence ne les accorde pas ; cette
   intégration est non officielle, ni affiliée à la Ville, ni approuvée ou
   soutenue par elle, et ne porte aucun de ses logos.
 - Directions et descriptions des arrêts : [Transitous](https://transitous.org/sources/),

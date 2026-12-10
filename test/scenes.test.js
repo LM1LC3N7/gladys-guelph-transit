@@ -123,7 +123,7 @@ test('the departure trigger carries the stop device and the threshold as a strin
       key: SCENE_TRIGGERS.DEPARTURE_APPROACHING,
       data: {
         stop: 'transit-stop:103',
-        stop_name: 'Guelph Transit – Gordon at Kortright southbound',
+        stop_name: 'Guelph – Gordon at Kortright southbound',
         route: '1',
         threshold: '5',
         minutes: 4,
@@ -164,6 +164,7 @@ test('scene action get_next_departures reads now and filters by route', async ()
     following_minutes: null,
     summary: '1 6 min',
     count: 1,
+    attribution: 'Données : Ville de Guelph (OGL)',
   });
 });
 
@@ -196,6 +197,7 @@ test('scene action get_line_status', async () => {
   assert.equal(outputs.line_name, '99 Mainline');
   assert.equal(outputs.status, 'disrupted');
   assert.equal(outputs.status_label, 'Perturbé');
+  assert.equal(outputs.attribution, 'Données : Ville de Guelph (OGL)');
   assert.equal(outputs.normal, false);
 
   await assert.rejects(

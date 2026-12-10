@@ -31,7 +31,10 @@ the notes of the version's GitHub Release.
 - Route names as signed ("50U" for the GTFS "50 U").
 - The closest stops suggested from the house location; stop search by name
   or number, in the stop list shipped with the image.
-- Dashboard widgets, scene triggers and scene actions.
+- Dashboard widgets, scene triggers and scene actions, with the short mention
+  of the data source ("Data: City of Guelph (OGL)").
+- Named "Guelph Bus Departures": the licence excludes the City's names, so no
+  displayed name carries "Guelph Transit" (devices start with "Guelph –").
 - The attribution statement of the Open Government Licence – City of Guelph
   in the docs, the manifest and at the end of the status line.
 

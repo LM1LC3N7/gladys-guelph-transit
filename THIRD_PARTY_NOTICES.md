@@ -1,6 +1,6 @@
 # Third-party notices
 
-Guelph Transit for Gladys (gladys-guelph-transit)
+Guelph Bus Departures for Gladys (gladys-guelph-transit)
 Copyright 2026 the gladys-guelph-transit contributors, Apache License 2.0
 (see LICENSE).
 
@@ -53,6 +53,7 @@ contributors, ODbL), gives the directions and the stop descriptions.
 
 ## Trademarks
 
-Guelph Transit and its logo are trademarks of the City of Guelph; this
+The names and logos of Guelph Transit and of the City are reserved by the
+City of Guelph, and the licence does not grant them; this
 integration is unofficial, not affiliated with nor approved or endorsed by
 the City of Guelph.

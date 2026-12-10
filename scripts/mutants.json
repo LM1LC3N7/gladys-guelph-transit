@@ -406,5 +406,47 @@
     "file": "src/api/routeTable.js",
     "from": "  return t.feedVersion || t.lastModified || '';",
     "to": "  return t.feedVersion || '';"
+  },
+  {
+    "name": "a closed stop disrupts the whole line",
+    "file": "src/api/lines.js",
+    "from": "stopOnly && SEVERITY[classified] > SEVERITY[LINE_STATUS.NOTICE]",
+    "to": "false && SEVERITY[classified] > SEVERITY[LINE_STATUS.NOTICE]"
+  },
+  {
+    "name": "one route entity among stop ones does not disrupt",
+    "file": "src/api/lines.js",
+    "from": "(affected.get(id) ?? true) && Boolean(entity.stopId)",
+    "to": "Boolean(entity.stopId)"
+  },
+  {
+    "name": "a cut feed body keeps its raw timeout message",
+    "file": "src/api/realtime.js",
+    "from": "      throw new RealtimeApiError(\n        `${NETWORK.operator} ${feed} feed unreachable: ${redact(err.message, config.api_key)}`,\n      );\n    }\n  });",
+    "to": "      throw err;\n    }\n  });"
+  },
+  {
+    "name": "the board widget drops the data mention",
+    "file": "src/widgets/index.js",
+    "from": "text: scheduled ? withAttribution(note, CAPTION_MAX) : NETWORK.attributionShort,",
+    "to": "text: scheduled ? note : { en: '', fr: '' },"
+  },
+  {
+    "name": "a body text loses the data mention",
+    "file": "src/widgets/index.js",
+    "from": "return `${truncate(value, max - mention.length - 1)} ${mention}`;",
+    "to": "return truncate(value, max - mention.length - 1);"
+  },
+  {
+    "name": "the scene output drops the attribution",
+    "file": "src/scenes/actions.js",
+    "from": "      normal: line.status === 'normal',\n      attribution: NETWORK.attributionShort[config.language],",
+    "to": "      normal: line.status === 'normal',\n      attribution: ''"
+  },
+  {
+    "name": "the device prefix carries the brand again",
+    "file": "src/network.js",
+    "from": "stopPrefix: 'Guelph – '",
+    "to": "stopPrefix: 'Guelph Transit – '"
   }
 ]

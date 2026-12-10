@@ -23,6 +23,7 @@ import {
   readBody,
   readBodyJson,
   readBodyText,
+  ResponseTooLargeError,
   request,
   REQUEST_TIMEOUT_MS,
   SourcePausedError,
@@ -229,7 +230,16 @@ export function readFeed(config, url, feed) {
       feed,
       'application/x-protobuf, application/octet-stream;q=0.9, */*;q=0.8',
     );
-    return readBody(response);
+    try {
+      return await readBody(response);
+    } catch (err) {
+      if (err instanceof ResponseTooLargeError) throw err;
+      // A body cut by the timeout is a feed that did not answer, said as such
+      // (not the raw "operation was aborted due to timeout").
+      throw new RealtimeApiError(
+        `${NETWORK.operator} ${feed} feed unreachable: ${redact(err.message, config.api_key)}`,
+      );
+    }
   });
   feedGate = run.catch(() => {});
   return run;

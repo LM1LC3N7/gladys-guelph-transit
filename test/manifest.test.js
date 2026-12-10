@@ -455,3 +455,25 @@ test('the catalog countries: Canada, which needs Gladys >= 5.3.0', () => {
     .map(Number);
   assert.ok(major > 5 || (major === 5 && minor >= 3), 'countries needs Gladys 5.3.0');
 });
+
+test('"Guelph Transit" (the City\'s trademark) is no displayed name, only a data source', () => {
+  // The licence excludes the City's names: store name, devices, widgets,
+  // triggers and messages say "Guelph"; the mention of the data source in the
+  // docs and the install text stays nominative (README, docs, notices).
+  const shown = JSON.stringify([
+    manifest.name,
+    manifest.description,
+    manifest.actions,
+    manifest.scene_triggers ?? manifest.triggers,
+    manifest.scene_actions,
+    manifest.widgets,
+    manifest.config_schema,
+  ]);
+  assert.doesNotMatch(shown, /Guelph Transit/);
+  assert.doesNotMatch(JSON.stringify(manifest), /Guelph Transit/);
+  assert.doesNotMatch(
+    JSON.stringify([NETWORK.operator, NETWORK.stopPrefix, NETWORK.linesName]),
+    /Transit/,
+  );
+  assert.ok(manifest.name.length <= 30);
+});

@@ -2,7 +2,7 @@
   "name": "gladys-guelph-transit",
   "version": "0.1.0",
   "private": true,
-  "description": "Gladys Assistant external integration for Guelph Transit (Ontario): next bus departures in real time and 99 Mainline status.",
+  "description": "Gladys Assistant external integration for the buses of Guelph (Ontario): next bus departures in real time and 99 Mainline status.",
   "type": "module",
   "main": "index.js",
   "scripts": {

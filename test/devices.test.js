@@ -91,7 +91,7 @@ test('one device per watched stop, plus the lines, and no bike device in Guelph'
   );
   assert.deepEqual(
     devices.map((device) => device.name),
-    ['Guelph Transit – Mainline', 'Guelph Transit – Gordon at Kortright southbound', 'Bus to work'],
+    ['Guelph – Mainline', 'Guelph – Gordon at Kortright southbound', 'Bus to work'],
   );
   assert.deepEqual(
     devices.map((device) => device.external_id),
@@ -262,7 +262,7 @@ test('a stop code missing from the stop table says so', async () => {
   const unknown = normalizeConfig({ stops: '99999', watch_lines: false });
   const [blueprint] = buildBlueprints(createFakeGladys(), unknown);
   await assert.rejects(blueprint.read(unknown), (err) =>
-    /n’est pas dans la liste des arrêts Guelph Transit/.test(err.userMessage.fr),
+    /n’est pas dans la liste des arrêts Guelph/.test(err.userMessage.fr),
   );
 });
 
@@ -351,5 +351,5 @@ test('search_stops still lists the stops when Transitous does not answer', async
     fields: { query: 'zzzz qqqq' },
     config,
   });
-  assert.match(none.en, /No Guelph Transit stop matches/);
+  assert.match(none.en, /No Guelph stop matches/);
 });

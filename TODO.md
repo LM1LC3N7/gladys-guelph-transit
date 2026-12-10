@@ -43,12 +43,27 @@
   trademarks (Guelph Transit's included): per Louis's rule of 2026-12-05 the
   logo is used unless the terms forbid it — they do. Generated cover (evening,
   generic bus, departures board), colours of its own, not the Guelph Transit
-  livery. Trademark notice ("Guelph Transit and its logo are trademarks of
-  the City of Guelph; unofficial, not affiliated nor approved or endorsed")
+  livery. Trademark notice ("the names and logos of Guelph Transit and of the City are
+  reserved by the City, the licence does not grant them; unofficial, not
+  affiliated nor approved or endorsed")
   in README, docs/en.md, docs/fr.md and THIRD_PARTY_NOTICES.md.
-- **Name** "Guelph Transit" in the store (14 characters): the name of the
-  service, used nominatively (what the integration reads), never as a logo;
-  device prefix "Guelph Transit – ". See the open question below.
+- **Name** "Guelph Bus Departures" in the store (21 characters): decided in
+  review r1 (the licence excludes the City's names, so "Guelph Transit" is no
+  displayed name). Devices "Guelph – …", widgets, triggers, messages and docs
+  titles say "Guelph"; "Guelph Transit" stays only in the trademark notice and
+  to say where the data comes from (nominative), and in the repository name.
+  A manifest test forbids it in every displayed text.
+- **Attribution in the widgets and the scene actions** (r1): a card holds two
+  texts at most, so the short form "Data: City of Guelph (OGL)" (80 characters
+  at most) ends the last text (caption, or the body of the line card); the
+  scene actions return it in an `attribution` output.
+- **Closed stop = notice** (r1): an alert whose entities all carry a stop (a
+  route AND a stop) is capped at `notice`, whatever its effect or severity; one
+  route-only entity among them keeps the full status.
+- **Route table after a service change** (r1 m2, kept): the 24 h wait stays
+  documented below; an expiry of the settled ids after ~6 h would cost up to
+  4 reads of 0.8 MB a day for a case seen once, and the shipped table is
+  right again at the next daily check.
 - **Static GTFS from Google Drive**: the transit page links the "GTFS
   Scheduled Data Feed" to a Google Drive file (id `1SsCgQ0a…`), rewritten in
   place (export of 2026-11-24, service 2026-09-06 to 2027-01-02, 0.8 MB);
@@ -97,15 +112,12 @@
   Last-Modified of the archive (Drive dates the file). The same file read
   again keeps the previous table and the settled route_ids; a new date is a
   new version.
-- **Mutants**: 68 in `scripts/mutants.json` (the HSR ones still applicable,
-  plus 15 for the changes above), all killed on 2026-12-10.
+- **Mutants**: 75 in `scripts/mutants.json` (the HSR ones still applicable,
+  plus 15 for the changes above and 7 for review r1), all killed on 2026-12-10.
 
 ## Open questions for Louis
 
-- The licence does not grant the City's names or trademarks; "Guelph
-  Transit" is used nominatively as the store name and the device prefix
-  (as "MiWay" and "HSR" in the sisters). Ask the City (opengov@guelph.ca)
-  for an explicit OK, or rename to "Guelph buses"?
+None (the name question was settled by review r1: no brand in displayed names).
 
 ## Next
 

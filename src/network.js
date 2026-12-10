@@ -58,9 +58,9 @@ export function tidyName(text) {
 
 export const NETWORK = {
   /** The operator, as riders call it. */
-  operator: 'Guelph Transit',
-  /** The device names start with it: "Guelph Transit – Gordon at Kortright southbound". */
-  stopPrefix: 'Guelph Transit – ',
+  operator: 'Guelph',
+  /** The device names start with it: "Guelph – Gordon at Kortright southbound". */
+  stopPrefix: 'Guelph – ',
   /** The language of the texts when the user did not choose one. */
   defaultLanguage: 'en',
 
@@ -71,6 +71,8 @@ export const NETWORK = {
    * feeds). Quoted as written.
    */
   attribution: 'Contains information licensed under the Open Government Licence – City of Guelph',
+  /** The same, short enough for a widget caption and a scene output (80 characters). */
+  attributionShort: { en: 'Data: City of Guelph (OGL)', fr: 'Données : Ville de Guelph (OGL)' },
   /** The licence, linked wherever possible (the licence asks for it). */
   licenceUrl: 'https://explore.guelph.ca/pages/open-data-license',
 

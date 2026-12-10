@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
 ### Added
 
 - First version, derived from gladys-hamilton-transit (the code base shared
@@ -38,4 +40,5 @@ the notes of the version's GitHub Release.
 - The attribution statement of the Open Government Licence – City of Guelph
   in the docs, the manifest and at the end of the status line.
 
-[Unreleased]: https://github.com/LM1LC3N7/gladys-guelph-transit/commits/main
+[Unreleased]: https://github.com/LM1LC3N7/gladys-guelph-transit/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/LM1LC3N7/gladys-guelph-transit/releases/tag/v0.1.1

@@ -448,5 +448,11 @@
     "file": "src/network.js",
     "from": "stopPrefix: 'Guelph – '",
     "to": "stopPrefix: 'Guelph Transit – '"
+  },
+  {
+    "name": "the localized title is read as a plain text",
+    "file": "src/widgets/index.js",
+    "from": "name !== null && typeof name === 'object'",
+    "to": "false"
   }
 ]

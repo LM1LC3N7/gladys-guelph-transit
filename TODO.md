@@ -127,3 +127,7 @@ None (the name question was settled by review r1: no brand in displayed names).
 - Transitous serves Guelph Transit (`ca-on-Guelph-Transit_<stop_id>`, real
   time included); its own static GTFS version was not checked.
 - More lines in the lines device (98 Speedvale, university routes) if asked.
+
+## Next patch
+
+Next patch (review r2 minors): troubleshooting tables say line numbers can take up to 24 h when the City's archive is late; test that the attribution stays on a normal line and on a notice without message.

@@ -678,6 +678,30 @@ test('a trip sent twice is one departure, and so is a detour named by its trip',
   );
 });
 
+test('the next trip of a vehicle on a detour is one bus, not two', async () => {
+  // Guelph, 2026-12-30: 479429 is on a detour, 479356 is the next trip of its bus, sent
+  // as itself, then without a trip_id behind the selector of 479429.
+  const behind = (tripId, minutes, stop) => ({
+    tripUpdate: {
+      trip: { affectedTripId: '479429' },
+      tripProperties: { tripId },
+      stopTimeUpdates: [call(minutes, stop)],
+    },
+  });
+  const entities = [
+    trip('479356', [call(22)]),
+    behind('479356', 22),
+    behind('479429', 2, { stopId: 'ELSEWHERE' }),
+  ];
+  const timetable = [
+    { minutes: 22, tripId: '479356' },
+    { minutes: 300, tripId: 'Z' },
+  ];
+  const board = await boardAt(entities, timetable);
+  assert.deepEqual(lines(board), ['479356 22', 'Z ~300']);
+  assert.equal(board.departures[0].run, `479356|${TODAY}`);
+});
+
 // --- What is not known is said ------------------------------------------------------
 
 const down = { status: 503, body: 'down' };

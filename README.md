@@ -44,8 +44,8 @@ Requires Gladys **5.3.0** or later.
   `explore.guelph.ca/pages/transit-gtfs-data`, kept on Google Drive by the
   City) by `npm run update-stops` and ships with the image. It answers the
   stop search and the "near my home" suggestions without any request. At
-  Guelph Transit the stop code of the sign is the GTFS stop_id (622 stops,
-  GTFS of 2026-11-24).
+  Guelph Transit the stop code of the sign is the GTFS stop_id (624 stops,
+  GTFS of 2026-12-29).
 - **The route table of the day**: Guelph Transit renumbers its route_ids and
   trip_ids at every service change, so the integration reads `routes.txt`
   and `trips.txt` out of the same archive (0.8 MB) at run time, at most once

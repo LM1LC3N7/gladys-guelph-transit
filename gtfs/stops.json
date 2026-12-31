@@ -1,4 +1,4 @@
-{"generated":"2026-12-10","source":"https://drive.usercontent.google.com/download?id=1SsCgQ0agO_EONavJoOuBPMlbcu2VcUs4&export=download","stops":[
+{"generated":"2026-12-31","source":"https://drive.usercontent.google.com/download?id=1SsCgQ0agO_EONavJoOuBPMlbcu2VcUs4&export=download","stops":[
 ["103","Gordon at Kortright southbound",43.522362,-80.213442,["103"],["103"]],
 ["104","Gordon at Harts southbound",43.519528,-80.207687,["104"],["104"]],
 ["105","Gordon at Landsdown southbound",43.518121,-80.205662,["105"],["105"]],
@@ -17,7 +17,7 @@
 ["119","College at Smith eastbound",43.529659,-80.235779,["119"],["119"]],
 ["120","College at MacDonald eastbound",43.533559,-80.230508,["120"],["120"]],
 ["121","East Ring at Dundas southbound",43.534327,-80.223817,["121"],["121"]],
-["122","East Ring Road at Arboretum Road southbound",43.533251,-80.22234,["122"],["122"]],
+["122","East Ring at Arboretum southbound",43.533251,-80.22234,["122"],["122"]],
 ["154","College at Caledonia westbound",43.529779,-80.23581,["154"],["154"]],
 ["155","College at Edinburgh westbound",43.525008,-80.242347,["155"],["155"]],
 ["156","College at Centennial westbound",43.521522,-80.24709,["156"],["156"]],
@@ -615,7 +615,9 @@
 ["6224","Speedvale at Royal westbound",43.53997,-80.29373,["6224"],["6224"]],
 ["6225","Speedvale at Imperial westbound",43.536798,-80.298144,["6225"],["6225"]],
 ["6226","643 Speedvale westbound",43.533596,-80.302578,["6226"],["6226"]],
+["6227","Speedvale at Marksam eastbound",43.541109,-80.291889,["6227"],["6227"]],
 ["6228","Speedvale at Silvercreek eastbound",43.545426,-80.285973,["6228"],["6228"]],
+["6229","226 Speedvale eastbound",43.547942,-80.282512,["6229"],["6229"]],
 ["6230","Speedvale at Dawson eastbound",43.550212,-80.279348,["6230"],["6230"]],
 ["6231","London at Dublin eastbound",43.548784,-80.258503,["6231"],["6231"]],
 ["6235","Michener at Malcolm southbound",43.535857,-80.321783,["6235"],["6235"]],

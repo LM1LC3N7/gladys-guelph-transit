@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10",
+ "generated": "2026-12-31",
  "source": "https://drive.usercontent.google.com/download?id=1SsCgQ0agO_EONavJoOuBPMlbcu2VcUs4&export=download",
  "routes": {
   "1": "1",
@@ -54,9 +54,14 @@
   "3018": "BREW",
   "3019": "EdiCol",
   "3023": "IroHarv",
+  "3024": "NYE1NE",
+  "3025": "NYE2N",
+  "3026": "NYE3MW",
+  "3027": "NYE4SW",
+  "3028": "NYE5SE",
+  "3029": "NYE6NW",
   "3030": "SunLN",
   "3032": "WHanSco",
-  "3039": "ZehCha",
   "50 U": "50U",
   "52 U": "52U",
   "56 U": "56U",
@@ -65,8 +70,13 @@
   "BREW": "BREW",
   "EdiCol": "EdiCol",
   "IroHarv": "IroHarv",
+  "NYE1 NE": "NYE1NE",
+  "NYE2 N": "NYE2N",
+  "NYE3 MW": "NYE3MW",
+  "NYE4 SW": "NYE4SW",
+  "NYE5 SE": "NYE5SE",
+  "NYE6 NW": "NYE6NW",
   "Sun LN": "SunLN",
-  "WHanSco": "WHanSco",
-  "ZehCha": "ZehCha"
+  "WHanSco": "WHanSco"
  }
 }

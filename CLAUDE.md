@@ -36,7 +36,7 @@ message.
 
 **What differs from the sisters (Guelph Transit quirks):**
 
-- the stop code of the sign is the stop_id (622 stops, 3 or 4 digits, no
+- the stop code of the sign is the stop_id (624 stops, 3 or 4 digits, no
   station rows);
 - the route_ids and trip_ids change at every service change (a Trapeze
   export): `src/api/routeTable.js` reads `routes.txt` and `trips.txt` of the
@@ -144,8 +144,9 @@ cards.
 - **Static GTFS**: linked from `explore.guelph.ca/pages/transit-gtfs-data`
   as a Google Drive file (`drive.usercontent.google.com/download?id=…`,
   0.8 MB, `Last-Modified` set, no `ETag`, conditional requests answered 200),
-  checked 2026-12-10: exported 2026-11-24, service 2026-09-06 to 2027-01-02.
-  622 stops, `stop_code` = `stop_id`, no `location_type`, no parent; names in
+  checked 2026-12-10: exported 2026-11-24, service 2026-09-06 to 2027-01-02; read
+  again on 2026-12-31: exported 2026-12-29, the same dates.
+  624 stops, `stop_code` = `stop_id`, no `location_type`, no parent; names in
   mixed case ("Gordon at Kortright southbound", "Guelph Central Station
   Platform 9"). The older `gismaps.guelph.ca/Pages/GTFS/google_transit.zip`
   is the winter 2026 export (route_ids 2841-2884): none of its route_ids nor
@@ -162,9 +163,11 @@ cards.
   about 18 minutes (39 at most) before it starts; `start_date` and `start_time` on every
   trip, `delay` never; a stop where the bus waits comes twice in a row, its arrival then
   its departure (one passage, `readTripUpdate`); cancelled trips (33 of 131) with their
-  stops SKIPPED; a trip on a detour comes twice, as itself with the stops it keeps, and
-  without a trip_id, named by its `modified_trip` selector, with those of the detour (or
-  as a DUPLICATED one, its trip_id in `trip_properties`): one trip.
+  stops SKIPPED. A bus on a detour also sends updates without a trip_id, **for its trip and
+  for the next one**, both with the `modified_trip` selector of the trip on a detour: only
+  `trip_properties.trip_id` tells them apart, so the decoder reads it before the selector
+  (2026-12-31, 23 updates of 23 whose two ids differ: their stops are those of the trip of
+  the properties in the GTFS). The specification keeps that field for DUPLICATED trips.
 - **Line status**: `…/alert/alerts.pb`, standard GTFS-RT, 21 alerts on
   2026-12-10, all effect 4 (DETOUR), severity 3, each entity a route AND a
   stop ("Stop closure on 99 Mainline Northbound"), end time far in the future
@@ -194,8 +197,8 @@ cards.
 
 ## The board of a stop (`src/api/board.js`)
 
-The feed alone said "no departure" at one stop in ten where a bus was due within the
-hour (2026-12-30). What holds the two sources together:
+The feed alone said "no departure" at 11.9 % of the stops where a bus was due within the
+hour (2026-12-30, 30 reads in the evening). What holds the two sources together:
 
 - **One bus, one departure.** `pairCalls` pairs each call of the feed with a call of
   the timetable: trip_id and day of service, then, for a trip_id the timetable does not

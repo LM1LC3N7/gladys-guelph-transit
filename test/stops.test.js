@@ -183,6 +183,55 @@ test('the stop table groups the platforms of a station under its code, splits a 
   );
 });
 
+test('a new GTFS changes no key of the table and drops no stop', () => {
+  const header = 'stop_id,stop_code,stop_name,stop_lat,stop_lon,parent_station';
+  const first = buildStops(
+    parseCsv(
+      [
+        header,
+        '7,100,Alone,45.1,-75.1,',
+        '8,200,East,45.2,-75.2,',
+        '9,200,West,45.3,-75.3,',
+        '10,300,Closed,45.4,-75.4,',
+      ].join('\n'),
+    ),
+    (row) => row.stop_name,
+  );
+  const rows = parseCsv(
+    [
+      header,
+      // A new code; a new name.
+      '7,71000,Alone renamed,45.1,-75.1,',
+      // Two descriptions of one stop, the new one first.
+      '8_merged_22,72000,East new,45.2,-75.2,',
+      '8_merged_11,200,East,45.2,-75.2,',
+      // New stops: two with a code of the table, one with its own.
+      '11,100,Other,45.5,-75.5,',
+      '12,200,Third,45.6,-75.6,',
+      '13,73000,New,45.7,-75.7,',
+    ].join('\n'),
+  );
+  const second = buildStops(rows, (row) => row.stop_name, new Set(), first);
+  assert.deepEqual(second.stops, [
+    ['100', 'Alone renamed', 45.1, -75.1, ['7'], ['7']],
+    ['100-11', 'Other', 45.5, -75.5, ['11'], ['11']],
+    ['200-8', 'East', 45.2, -75.2, ['8', '8_merged_22', '8_merged_11'], ['8_merged_11']],
+    // Not in the GTFS any more: as they were.
+    ['200-9', 'West', 45.3, -75.3, ['9'], ['9']],
+    ['200-12', 'Third', 45.6, -75.6, ['12'], ['12']],
+    ['300', 'Closed', 45.4, -75.4, ['10'], ['10']],
+    ['73000', 'New', 45.7, -75.7, ['13'], ['13']],
+  ]);
+  assert.deepEqual(second.shared, { 100: ['100-11'], 200: ['200-8', '200-9', '200-12'] });
+  // The table it starts from is left alone.
+  assert.deepEqual(first.shared, { 200: ['200-8', '200-9'] });
+  // Run again, nothing moves; with other merged ids, the former ones go.
+  const again = (next) => buildStops(next, (row) => row.stop_name, new Set(), second).stops;
+  assert.deepEqual(again(rows), second.stops);
+  const later = again(parseCsv(`${header}\n8_merged_33,72000,East,45.2,-75.2,`));
+  assert.deepEqual(later[2], ['200-8', 'East', 45.2, -75.2, ['8', '8_merged_33'], ['8_merged_33']]);
+});
+
 test('the ZIP reader finds a deflated file in an archive', () => {
   const name = Buffer.from('stops.txt');
   const content = Buffer.from('stop_id\n1\n');

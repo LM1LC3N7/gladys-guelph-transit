@@ -114,7 +114,8 @@
   new version.
 - **Mutants**: 75 in `scripts/mutants.json` (the HSR ones still applicable,
   plus 15 for the changes above and 7 for review r1), all killed on 2026-12-10. With those of the
-  pilot, 354 on 2026-12-31: those of the changed files (316) run and killed.
+  pilot, 354 on 2026-12-31: those of the changed files (316) run and killed. Then 368: the
+  40 of the decoder and of `scripts/update-stops.mjs` run and killed the same day.
 
 - **The timetable completes the feed** (2026-12-31, ported from gladys-mississauga-transit):
   `src/api/board.js`. What the feed does not say: the planned time comes from the timetable, by trip_id
@@ -135,8 +136,10 @@
 - **The stop Transitous refused the least goes first at the end of a pause**
   (`letsOthersGo`, src/api/transitous.js): after a failure of Transitous of 20 minutes or
   more, a stop refused for good, first in the list, took the end of every pause and left
-  the others without a timetable. Simulated over 36 hours with 1 to 3 such stops, failures
-  of 20 to 240 minutes: 0 minutes lost.
+  the others without a timetable. Simulated over 36 hours with 10 stops (2026-12-31), minutes
+  without a timetable for the others: 1 to 7 with 1 to 3 such stops and a failure of up to
+  40 minutes; after 240 minutes, 1 with one such stop, 181 with two, 901 with three; after
+  600 minutes, 542 to 901 (605 with none: the pause itself).
 - **A trip sent in two updates, minutes apart**, keeps its planned time and direction on
   both (`pairCalls`, src/api/board.js), and is remembered until the later one has gone by.
 - **A stop listed twice in a row in one update** (arrival, then departure, of a stop where
@@ -145,9 +148,14 @@
 - **Direction not compared** when pairing: five of the seven networks read on
   2026-12-30 number it their own way in the feed.
 
-- **A trip on a detour** comes twice: as itself, and without a trip_id, named by its
-  `modified_trip` selector, or DUPLICATED. All are one bus (`sameTrip`), shown once; at the
-  stops of the detour, which the timetable does not have, it is a tracked bus.
+- **A trip on a detour** comes as itself, and without a trip_id behind a `modified_trip`
+  selector, or DUPLICATED. The next trip of the bus comes behind the same selector: the
+  trip_id is read in `trip_properties` first (`decodeTripUpdates`). Before, on 30 reads of
+  2026-12-30, 905 departures of 58,699 were a bus listed a second time, and 385 events of
+  the scenes a second one; since, 0 and 0, no other departure changed. At the stops of the
+  detour, which the timetable does not have, it is a tracked bus.
+- **The stop table of 2026-12-31**: 2 stops added, 1 renamed, no key changed
+  (`npm run update-stops` keeps the keys, `buildStops`).
 - **`UNKNOWN_ROUTES_MESSAGE` gone**: `ROUTES_MISSING` (src/api/board.js) says the same,
   and also when some departures only have no known route: "(incomplete list)".
 - **What differs from the pilot outside `src/network.js`**: the gate of `readFeed` (one
@@ -180,9 +188,11 @@
   may go off the list up to a minute early.
 - A detour leaves some stops unserved: the timetable still has the trip there, and it is
   hidden only when the feed marks the stop SKIPPED or has the bus past it.
-- The GTFS ends on 2027-01-02: until Transitous has the next one, the stops show the
-  tracked buses, "(incomplete list)". 12 stops of the feed are not in the shipped table
-  (2026-12-30): `npm run update-stops` before the next release.
+- The GTFS ends on 2027-01-02, and on 2026-12-31 Transitous has nothing after it (stops
+  6068 and 174): until it has the next one, the stops show the tracked buses, "(incomplete
+  list)", and those without one say "departures unknown".
+- 13 stops of the feed are not in the GTFS (2026-12-31), so not in the table: 10 only
+  listed SKIPPED by cancelled trips of routes 3022 and 3031, and 5915, 6195 and 6240.
 
 ## Open questions for Louis
 

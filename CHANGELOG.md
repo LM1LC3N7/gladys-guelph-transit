@@ -28,6 +28,8 @@ the notes of the version's GitHub Release.
   triggers and for "Read the next departures", which also gets "Following one tracked
   live".
 
+- Two stops: 6227 (Speedvale at Marksam eastbound) and 6229 (226 Speedvale eastbound).
+
 ### Changed
 
 - "Read the next departures", the widget and the devices give a scheduled departure
@@ -39,8 +41,9 @@ the notes of the version's GitHub Release.
 
 ### Fixed
 
-- "No departure" (999) at one stop in nine where a bus was due within the hour.
+- "No departure" (999) at one stop in eight where a bus was due within the hour.
 - A bus ending its trip at the stop was listed as a departure.
+- The next trip of a bus on a detour was listed twice, and started its scene twice.
 - A timetable that does not answer or does not cover today is said: "(incomplete
   list)", or "departures unknown".
 - A stop the timetable service refuses each time no longer deprives the others of their

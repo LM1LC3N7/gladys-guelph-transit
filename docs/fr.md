@@ -100,21 +100,23 @@ manque quelque chose à la liste, la carte le dit sous les passages.
 - **État de la Mainline** : les alertes de service de Guelph Transit, lues
   toutes les 2 minutes.
 
-L’intégration envoie une seule requête à la fois au serveur de Guelph
-Transit (les conditions de la Ville le demandent). Quand un serveur répond
-par une erreur, est surchargé (HTTP 429, 5xx) ou ne répond pas, l’intégration
-le laisse tranquille une minute, puis 2, 4… jusqu’à 6 heures, ou plus si le
-serveur le demande (`Retry-After`, plafonné à 6 heures). Cette pause survit à
-un redémarrage de l’intégration. Une lecture ratée ne change rien aux
-appareils ; après 3 lectures ratées de suite (ou 5 minutes), ils affichent
-999 et une ligne vide (arrêts), `Inconnu` (Mainline) et « Pas de données pour
-l’instant » dans le résumé, et la ligne d’état de l’intégration dit quand a
-lieu le prochain essai, jusqu’à la prochaine bonne lecture. Les widgets et
-les actions de scène le disent aussi. Un flux temps réel qui ne bouge plus
-(plus vieux que 10 minutes, ou non daté) compte comme une lecture ratée : ses
-prévisions ne sont jamais affichées. De même pour un arrêt avec un filtre de
-lignes dont tous les bus nomment des lignes que l’intégration ne connaît pas
-encore (juste après un changement de service) : inconnu, pas « aucun
+L’intégration envoie une seule requête à la fois au serveur de Guelph Transit
+(les conditions de la Ville le demandent). Quand un serveur répond par une
+erreur, est surchargé (HTTP 429, 5xx) ou ne répond pas, l’intégration le laisse
+tranquille une minute, puis 2, 4… jusqu’à 6 heures, ou plus si le serveur le
+demande (`Retry-After`, plafonné à 6 heures). Cette pause survit à un
+redémarrage de l’intégration. Une lecture ratée ne change rien aux appareils ;
+après environ 3 minutes (3 lectures ratées de suite au moins), ils affichent 999
+et une ligne vide (arrêts), `Inconnu` (Mainline) et « Pas de données pour
+l’instant » dans le résumé, et la ligne d’état de l’intégration dit quand a lieu
+le prochain essai, jusqu’à la prochaine bonne lecture. Une ligne perturbée ou
+rétablie entre-temps lance ses scènes à cette lecture. Au-delà de 5 minutes, le
+déclencheur de passage n’annonce pas en retard les seuils franchis entre-temps.
+Les widgets et les actions de scène le disent aussi. Un flux temps réel qui ne
+bouge plus (plus vieux que 10 minutes, ou non daté) compte comme une lecture
+ratée : ses prévisions ne sont jamais affichées. De même pour un arrêt avec un
+filtre de lignes dont tous les bus nomment des lignes que l’intégration ne
+connaît pas encore (juste après un changement de service) : inconnu, pas « aucun
 passage ».
 
 ## Surveiller d’autres arrêts (travail, école…)

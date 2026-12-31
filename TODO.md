@@ -212,3 +212,9 @@ None (the name question was settled by review r1: no brand in displayed names).
 Next patch (review r2 minors): troubleshooting tables say line numbers can take up to 24 h when the City's archive is late; test that the attribution stays on a normal line and on a notice without message.
 
 Next patch: at the same trip, stop and stop_sequence, the update that carries a vehicle must win over its copy without one (src/api/board.js, see gladys-halifax-transit 9b13890 and portage-horaire.md 2 bis)
+
+## Outage after 3 minutes (2026-12-31)
+
+- A failure of about 5 minutes can last 7 for the integration: after an error of the server the
+  pauses of `src/api/http.js` are 1, 2, then 4 minutes. The thresholds crossed meanwhile are then
+  lost, as before.

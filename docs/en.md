@@ -93,20 +93,22 @@ from the list, the card says it under the departures.
 - **Mainline status**: the Guelph Transit service alerts, read every 2
   minutes.
 
-The integration sends one request at a time to the Guelph Transit server
-(the City's terms ask for it). When a server answers with an error, is
-overloaded (HTTP 429, 5xx) or does not answer, the integration leaves it
-alone for a minute, then 2, 4… up to 6 hours, or longer if the server asks
-for it (`Retry-After`, capped at 6 hours). This pause survives a restart of
-the integration. One failed read changes nothing on the devices; after 3
-failed reads in a row (or 5 minutes), they show 999 and an empty route
-(stops), `Unknown` (Mainline) and “No data right now” in the summary, and
-the status line of the integration says when the next try is, until the next
-good read. The widgets and the scene actions say it too. A real-time feed
-that stops moving (older than 10 minutes, or not dated) counts as a failed
-read: its predictions are never shown. The same for a stop with a route
-filter whose buses all name routes the integration does not know yet (right
-after a service change): unknown, not "no departure".
+The integration sends one request at a time to the Guelph Transit server (the
+City's terms ask for it). When a server answers with an error, is overloaded
+(HTTP 429, 5xx) or does not answer, the integration leaves it alone for a
+minute, then 2, 4… up to 6 hours, or longer if the server asks for it
+(`Retry-After`, capped at 6 hours). This pause survives a restart of the
+integration. One failed read changes nothing on the devices; after about 3
+minutes (3 failed reads in a row at least), they show 999 and an empty route
+(stops), `Unknown` (Mainline) and “No data right now” in the summary, and the
+status line of the integration says when the next try is, until the next good
+read. A line that went down or came back meanwhile starts its scenes at that
+read. After more than 5 minutes, “Departure approaching” does not announce late
+the thresholds crossed meanwhile. The widgets and the scene actions say it too.
+A real-time feed that stops moving (older than 10 minutes, or not dated) counts
+as a failed read: its predictions are never shown. The same for a stop with a
+route filter whose buses all name routes the integration does not know yet
+(right after a service change): unknown, not "no departure".
 
 ## Watching other stops (work, school…)
 

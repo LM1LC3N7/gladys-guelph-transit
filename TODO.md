@@ -213,6 +213,8 @@ Next patch (review r2 minors): troubleshooting tables say line numbers can take 
 
 Next patch: at the same trip, stop and stop_sequence, the update that carries a vehicle must win over its copy without one (src/api/board.js, see gladys-halifax-transit 9b13890 and portage-horaire.md 2 bis)
 
+Next patch: say in the docs (EN, FR) that after an outage a threshold may start late, and advise {{minutes}} in the message; port test/realclock.test.js of gladys-hamilton-transit
+
 ## Outage after 3 minutes (2026-12-31)
 
 - A failure of about 5 minutes can last 7 for the integration: after an error of the server the

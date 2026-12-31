@@ -113,7 +113,76 @@
   again keeps the previous table and the settled route_ids; a new date is a
   new version.
 - **Mutants**: 75 in `scripts/mutants.json` (the HSR ones still applicable,
-  plus 15 for the changes above and 7 for review r1), all killed on 2026-12-10.
+  plus 15 for the changes above and 7 for review r1), all killed on 2026-12-10. With those of the
+  pilot, 354 on 2026-12-31: those of the changed files (316) run and killed.
+
+- **The timetable completes the feed** (2026-12-31, ported from gladys-mississauga-transit):
+  `src/api/board.js`. What the feed does not say: the planned time comes from the timetable, by trip_id
+  (`delay` is never set); the last stop a trip lists is its terminus only when the
+  timetable has no departure of that trip there; a renamed trip is paired by the time
+  it starts, so its scene starts once.
+- **Two triggers for one event**, not a new field on the first one: Gladys only
+  compares the fields a scene holds, so a scene made before `tracking` would have
+  matched both kinds of event, run twice per bus, and for scheduled ones
+  (CLAUDE.md, "The scenes").
+- **"Read the next departures" may now give a scheduled departure**, in the scenes made
+  before too: it is the next bus. Those that want a tracked one test the output
+  "Tracked live (yes/no)". The same for scenes on the minutes of a stop device.
+- **Age of the feed at night**: not measured yet. If Guelph Transit freezes its feed when few buses run,
+  raise `NETWORK.realtime.deadFeedSeconds` (10 minutes by default).
+- **`start_date`** of the trips of after midnight: the day of service (2026-12-30: "24:27"
+  dated the 30th). The calendar day is handled too.
+- **The stop Transitous refused the least goes first at the end of a pause**
+  (`letsOthersGo`, src/api/transitous.js): after a failure of Transitous of 20 minutes or
+  more, a stop refused for good, first in the list, took the end of every pause and left
+  the others without a timetable. Simulated over 36 hours with 1 to 3 such stops, failures
+  of 20 to 240 minutes: 0 minutes lost.
+- **A trip sent in two updates, minutes apart**, keeps its planned time and direction on
+  both (`pairCalls`, src/api/board.js), and is remembered until the later one has gone by.
+- **A stop listed twice in a row in one update** (arrival, then departure, of a stop where
+  the bus waits: 266 in 12 reads) is one passage,
+  at the time the bus leaves (`readTripUpdate`, src/api/gtfsRealtime.js).
+- **Direction not compared** when pairing: five of the seven networks read on
+  2026-12-30 number it their own way in the feed.
+
+- **A trip on a detour** comes twice: as itself, and without a trip_id, named by its
+  `modified_trip` selector, or DUPLICATED. All are one bus (`sameTrip`), shown once; at the
+  stops of the detour, which the timetable does not have, it is a tracked bus.
+- **`UNKNOWN_ROUTES_MESSAGE` gone**: `ROUTES_MISSING` (src/api/board.js) says the same,
+  and also when some departures only have no known route: "(incomplete list)".
+- **What differs from the pilot outside `src/network.js`**: the gate of `readFeed` (one
+  request at a time, the City's terms) and the message of a cut body
+  (`src/api/realtime.js`), the mention of the licence that ends the last text of a card
+  (`src/widgets/index.js`; "Incomplete list…" is cut before it, never the mention).
+
+## Known limits
+
+- A restart loses what the scenes were sent and which bus has gone by: a mark may fire
+  again, and a bus gone early may come back as "~" until its scheduled time.
+- A day without any service at all would read "unknown", not "no
+  departure": it cannot be told from a timetable not renewed.
+- A bus over 30 minutes late when the integration starts has no planned time (the first
+  read of the timetable starts 30 minutes back).
+- A loop of less than 20 minutes back at its first stop: its arrival is taken for its
+  departure when the feed does not list the first one any more.
+- A route filter at a stop with more than 400 departures in the next 999 minutes: a
+  first departure after them reads "no departure".
+- A loop when the timetable does not answer: the scene starts for the first passage only
+  (nothing tells the second one from a late first one).
+- After a long failure of Transitous (10 hours), its pause may last up to 6 hours more
+  (after a restart during a failure of an hour, up to an hour and a quarter more):
+  the stops show the tracked buses only, "(incomplete list)".
+- A feed that dates the trips of after midnight by the calendar, without a start time: a
+  cancellation of the night after, sent a day ahead, would hide the bus of tonight.
+- A trip neither named, nor dated by its start, nor by a delay is paired with the
+  nearest scheduled one of its route within 10 minutes. Not seen here.
+- The timetable has seconds (76 % of the times), Transitous gives whole minutes: a "~"
+  may go off the list up to a minute early.
+- A detour leaves some stops unserved: the timetable still has the trip there, and it is
+  hidden only when the feed marks the stop SKIPPED or has the bus past it.
+- The GTFS ends on 2027-01-02: until Transitous has the next one, the stops show the
+  tracked buses, "(incomplete list)". 12 stops of the feed are not in the shipped table
+  (2026-12-30): `npm run update-stops` before the next release.
 
 ## Open questions for Louis
 

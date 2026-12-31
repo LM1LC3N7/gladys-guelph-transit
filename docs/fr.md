@@ -55,7 +55,8 @@ librement dans Gladys.
 Le widget **Mainline Guelph** s’ajoute de la même façon.
 
 Les passages suivis en temps réel sont en vert. Les horaires prévus portent un
-**~** et sont en gris : « ~12 min » veut dire « prévu dans 12 minutes ».
+**~** et sont en gris : « ~12 min » veut dire « prévu dans 12 minutes ». Quand il
+manque quelque chose à la liste, la carte le dit sous les passages.
 
 ## D’où viennent les passages
 
@@ -76,9 +77,26 @@ Les passages suivis en temps réel sont en vert. Les horaires prévus portent un
   stockage se lit et s’écrit (sinon, pas avant 10 minutes de marche). Lors
   d’un changement de service, la table précédente est gardée aussi : les
   anciens numéros se lisent encore jusqu’à la version suivante.
-- **Directions et descriptions des arrêts** : Transitous, un service
-  communautaire gratuit, interrogé environ une fois par jour et par arrêt
-  (un redémarrage de l’intégration l’interroge de nouveau).
+- **Bus pas encore annoncés** : Guelph Transit n’annonce un bus que 15 à 30 minutes avant
+  son départ du premier arrêt. Les autres viennent des **horaires** de l’arrêt (en
+  gris, avec un **~**). Un bus n’apparaît qu’une fois : dès qu’il est suivi, sa
+  prévision remplace l’heure prévue. Un bus en retard à son premier arrêt quitte
+  la liste 30 secondes après son heure prévue, et revient quand Guelph Transit le suit. Une
+  course annulée, un bus déjà passé en avance et un bus qui finit sa course à
+  votre arrêt ne sont pas affichés.
+- **Les horaires, les directions et les descriptions des arrêts** viennent de
+  Transitous, un service communautaire gratuit. Chacun de vos arrêts l’interroge
+  une fois par demi-heure (48 requêtes par jour) ; un arrêt filtré sur une ligne
+  dans un grand terminus, jusqu’à trois fois de plus, pour trouver une ligne rare.
+  Les arrêts suggérés et ceux que vous cherchez le sont environ une fois par jour.
+  Un redémarrage de l’intégration le réinterroge.
+- **Si les horaires ne répondent pas**, ou ne couvrent pas ce jour, les bus suivis
+  restent affichés, avec « (liste incomplète) » dans le résumé. Si aucun bus suivi
+  n’arrive non plus, l’arrêt dit que les passages sont inconnus, jamais « aucun
+  passage » à tort. Les horaires sont redemandés quelques minutes plus tard, puis de
+  moins en moins souvent tant que la panne dure (toutes les 6 heures au plus long). Un arrêt
+  refusé alors que les autres ont leur réponse est redemandé après 5 minutes, puis 10,
+  20 et 30.
 - **État de la Mainline** : les alertes de service de Guelph Transit, lues
   toutes les 2 minutes.
 
@@ -135,11 +153,13 @@ Les lignes s’écrivent comme sur les panneaux : `1`, `99`, `50U`, `EdiCol`.
 
 **Arrêt :**
 
-- **Prochain passage**, **Passage 2**… : les minutes d’attente. 999 veut dire
-  qu’aucun passage n’arrive, ou pas de données pour le moment (le résumé le
-  dit alors).
+- **Prochain passage**, **Passage 2**… : les minutes d’attente, pour un bus suivi
+  ou, à défaut, prévu. 999 veut dire aucun passage dans les 16 prochaines heures,
+  ni en direct ni à l’horaire, ou pas de données pour l’instant (le résumé dit
+  lequel des deux).
 - **Ligne du prochain passage**… : la ligne (« 1 », « 99 »).
-- **Prochains passages** : un résumé, ex. `99 3 min · 7 11 min`.
+- **Prochains passages** : un résumé, ex. `99 3 min · 7 ~25 min` (« ~ » : prévu,
+  non suivi).
 
 **Mainline :** pour la 99 Mainline, un **état** (`Normal`, `Perturbé`,
 `Avis` ou `Inconnu`) et le **message** de l’alerte Guelph Transit. Pas de
@@ -155,9 +175,28 @@ changement de service) : elle n’est alors jamais affichée `Normal`.
 
 **Déclencheurs :**
 
-- **Passage imminent** : un passage arrive à moins de 1, 2, 3, 5, 10 ou 15
-  minutes. Exemple : « quand le 99 est à 5 minutes, allumer la lumière de
-  l’entrée ».
+- **Passage imminent** : un bus **suivi en direct** descend sous 1, 2, 3, 5, 10 ou
+  15 minutes. Exemple : « quand le 99 est à 5 minutes, allumer l’entrée ». Vos
+  scènes existantes continuent de fonctionner, sans rien changer.
+- **Passage imminent (au choix)** : le même, avec un choix de plus, **Passages
+  pris en compte**. « Suivis en direct seulement », le réglage de départ, est le
+  déclencheur ci-dessus. « Aussi les passages prévus, non suivis » compte aussi les
+  heures marquées **~** : la scène peut alors partir pour un bus qui passera bien
+  plus tard, ou déjà passé en avance.
+- Pour les deux :
+  - À chaque passage, un bus ne lance qu’une fois la scène pour un même nombre de
+    minutes, même si son heure oscille, ou s’il est d’abord prévu puis suivi (redémarrer
+    l’intégration l’oublie). Si Gladys refuse l’événement, il est renvoyé une seule
+    fois, à la lecture suivante, s’il est encore vrai.
+  - Un bus déjà sous ce nombre de minutes quand il arrive dans la liste ne lance
+    pas la scène, ni un bus déjà parti.
+  - Quand Guelph Transit cesse de suivre un bus en approche, son heure prévue compte de
+    nouveau pour « Aussi les passages prévus, non suivis », si le bus en était à
+    2 minutes au plus.
+  - **Ligne** : écrivez-la exactement comme sur le tableau, majuscules comprises
+    (`99`, `50U`). « 50u » ne lance jamais la scène.
+  - La scène reçoit l’arrêt, la ligne, les minutes, **Suivi en direct** (oui/non) et
+    **Suivi ou prévu** (en toutes lettres).
 - **État d’une ligne modifié** : la ligne est perturbée, revient à la
   normale ou reçoit un avis. Exemple : « si la Mainline est perturbée,
   m’envoyer un message ».
@@ -165,23 +204,29 @@ changement de service) : elle n’est alors jamais affichée `Normal`.
 **Actions :**
 
 - **Lire les prochains passages** : ex. un message chaque matin « Votre 99
-  passe dans {{minutes}} minutes ».
+  passe dans {{minutes}} minutes ({{timing}}) ». Elle donne le premier passage même
+  quand il est seulement prévu : **Suivi en direct** et **Suivi ou prévu** le disent,
+  **Suivant suivi en direct** le dit pour le suivant. L’action échoue, plutôt que de
+  répondre « 0 passage », quand la ligne demandée peut manquer à la liste.
 - **Lire l’état d’une ligne** : renvoie l’état, le message de Guelph Transit
   et `normal` (vrai ou faux).
 
 ## Dépannage
 
-| Message ou symptôme                                           | Que faire                                                                                                   |
-| ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| « indiquez l’adresse de votre maison »                        | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.       |
-| « Gladys n’a pas partagé la position de votre maison »        | Réinstallez l’intégration en acceptant l’accès à la position, ou tapez des numéros d’arrêt.                 |
-| Rien dans l’onglet Découverte                                 | Lisez le message de la page de configuration : il dit ce qui manque.                                        |
-| « L’arrêt … n’est pas dans la liste des arrêts Guelph »       | Vérifiez le numéro sur le panneau. Un tout nouvel arrêt arrive avec la version suivante de l’intégration.   |
-| « Guelph a mal répondu ces derniers temps : prochain essai… » | Rien à faire : l’intégration réessaie seule à ce moment ; les appareils affichent 999 / `Inconnu`.          |
-| Un arrêt reste à 999                                          | Aucun passage à venir (la nuit, le dimanche pour certaines lignes), ou un filtre qui ne garde aucune ligne. |
-| Un passage sans son numéro de ligne                           | Juste après un changement de service Guelph Transit : les numéros reviennent dans l’heure.                  |
-| « Le flux temps réel Guelph est figé depuis … »               | Le serveur sert un vieux fichier : rien à faire, le tableau revient quand il bouge de nouveau.              |
-| « Numéros de ligne Guelph pas encore connus »                 | Juste après un changement de service, sur un arrêt filtré : retour dans l’heure.                            |
+| Message ou symptôme                                                          | Que faire                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| « indiquez l’adresse de votre maison »                                       | _Paramètres → Maisons_ : placez la maison sur la carte, puis enregistrez de nouveau la configuration.                                                                                                                  |
+| « Gladys n’a pas partagé la position de votre maison »                       | Réinstallez l’intégration en acceptant l’accès à la position, ou tapez des numéros d’arrêt.                                                                                                                            |
+| Rien dans l’onglet Découverte                                                | Lisez le message de la page de configuration : il dit ce qui manque.                                                                                                                                                   |
+| « L’arrêt … n’est pas dans la liste des arrêts Guelph »                      | Vérifiez le numéro sur le panneau. Un tout nouvel arrêt arrive avec la version suivante de l’intégration.                                                                                                              |
+| « Guelph a mal répondu ces derniers temps : prochain essai… »                | Rien à faire : l’intégration réessaie seule à ce moment ; les appareils affichent 999 / `Inconnu`.                                                                                                                     |
+| Un arrêt reste à 999                                                         | Aucun passage dans les 16 prochaines heures, ou un filtre qui ne garde aucune ligne.                                                                                                                                   |
+| Un passage sans son numéro de ligne                                          | Juste après un changement de service Guelph Transit : les numéros reviennent dans l’heure.                                                                                                                             |
+| « (liste incomplète) », « Le service d’horaires (Transitous) ne répond pas » | Rien à faire : les bus suivis restent affichés. Les horaires sont redemandés, de moins en moins souvent tant que la panne dure (toutes les 6 heures au plus long).                                                     |
+| « … n’est plus mis à jour depuis … min »                                     | Le flux de Guelph Transit s’est arrêté : rien à faire, les appareils reviennent avec lui.                                                                                                                              |
+| « Le flux de données ouvertes de Guelph a disparu », « … refuse le flux »    | La Ville a déplacé, retiré ou restreint son flux : suivez les mises à jour de cette intégration.                                                                                                                       |
+| « … passages des lignes choisies inconnus »                                  | Juste après un changement de service, sur un arrêt filtré par ligne : les numéros reviennent dans l’heure.                                                                                                             |
+| La scène « Passage imminent » ne part pas                                    | Le bus n’était pas suivi en direct (**~**) : prenez « Passage imminent (au choix) » et choisissez « Aussi les passages prévus, non suivis ». Ou la **Ligne** n’est pas écrite comme sur le tableau (`50U`, pas `50u`). |
 
 ## Vie privée, données et licences
 
@@ -200,6 +245,6 @@ changement de service) : elle n’est alors jamais affichée `Normal`.
 - Les noms et logos de Guelph Transit et de la Ville sont réservés par la Ville de Guelph, la licence ne les accorde pas ; cette
   intégration est non officielle, ni affiliée à la Ville, ni approuvée ou
   soutenue par elle, et ne porte aucun de ses logos.
-- Directions et descriptions des arrêts : [Transitous](https://transitous.org/sources/),
+- Horaires, directions et descriptions des arrêts : [Transitous](https://transitous.org/sources/),
   un service communautaire gratuit, à partir des données Guelph Transit.
 - Code de l’intégration : licence Apache 2.0.

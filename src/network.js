@@ -10,6 +10,8 @@
 // texts, not by their logic.
 // -----------------------------------------------------------------------------
 
+import { noteRouteId, routeOfTrip, runtimeRouteLabel } from './api/routeTable.js';
+
 /** The Guelph Transit real-time server (Trapeze): open GTFS-Realtime feeds, no key. */
 const FEEDS = 'https://glphprdtmgtfs.glphtrpcloud.com/tmgtfsrealtimewebservice';
 
@@ -105,6 +107,21 @@ export const NETWORK = {
   transitousPrefix: 'ca-on-Guelph-Transit_',
 
   /**
+   * A stop served every day, all day long: when it has no departure either, the
+   * timetable does not cover today (src/api/transitous.js `timetableCovers`).
+   * Macdonell at Wilson westbound: 39 departures at least a day in the GTFS of
+   * September 2026 to January 2027, never 15 hours without one.
+   */
+  timetableLandmark: '6068',
+
+  /**
+   * Guelph Transit renumbers its route_ids at every service change: the route
+   * table of the day (src/api/routeTable.js) comes before the one shipped in gtfs/.
+   * @param {string} routeId
+   */
+  routeLabel: (routeId) => runtimeRouteLabel(routeId),
+
+  /**
    * The Guelph Transit real time, open: no key, no account. The GTFS-Realtime
    * TripUpdates cover every route with the stop_ids, trip_ids and route_ids
    * of the static GTFS (some trips without their route_id: the route table
@@ -116,6 +133,24 @@ export const NETWORK = {
     portal: 'https://explore.guelph.ca/pages/transit-gtfs-data',
     tripUpdatesUrl: `${FEEDS}/tripupdate/tripupdates.pb`,
     alertsUrl: `${FEEDS}/alert/alerts.pb`,
+    /**
+     * The TripUpdates are never read again sooner. Guelph Transit rebuilds them every
+     * 5 to 10 s (Last-Modified read 9 s apart, 2026-12-10): the floor is the 30 s
+     * minimum interval less the tenth of tolerance of the poll schedule, one read
+     * per tick, never a tick late.
+     */
+    rebuildMs: 27_000,
+    /**
+     * The route_id of a departure. Some trips come without theirs: the route table
+     * of the day knows the route of every trip_id. A route_id no table knows makes
+     * it look for a new service.
+     * @param {{ routeId?: string, tripId?: string }} stopTime
+     */
+    routeId: ({ routeId, tripId }) => {
+      const id = routeId ?? routeOfTrip(tripId) ?? undefined;
+      noteRouteId(id);
+      return id;
+    },
     /**
      * The request of one feed: nothing to add.
      * @param {string} url

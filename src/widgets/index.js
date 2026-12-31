@@ -42,7 +42,7 @@ import {
   formatStatus as formatBikeStatus,
 } from '../devices/bikeStation.js';
 import { LINE_STATUS } from '../api/lines.js';
-import { RealtimeApiError } from '../api/realtime.js';
+import { shownRoute } from '../api/stops.js';
 import { NETWORK } from '../network.js';
 
 const logger = createLogger({ name: 'widgets' });
@@ -145,9 +145,10 @@ function formatMinutes(minutes) {
  * The card of a stop: the next departure as a tile, the board below.
  *
  * @param {string} name
- * @param {{ route: string, minutes: number, delaySeconds?: number }[]} departures
+ * @param {{ departures: { route: string, minutes: number, delaySeconds?: number }[],
+ *   incomplete: { en: string, fr: string } | null }} board
  */
-export function departuresContent(name, departures) {
+export function departuresContent(name, { departures, incomplete }) {
   const components = [heading(name)];
   const [next] = departures;
   if (!next) {
@@ -187,21 +188,25 @@ export function departuresContent(name, departures) {
           : SUCCESS,
     })),
   });
-  // The caption (the board is scheduled, or the data's mention) closes the card.
-  // An open feed needs no key: its scheduled times are the stops it leaves
-  // out (the TTC subway), which no key would change.
-  const note = !scheduled
-    ? { en: '', fr: '' }
-    : NETWORK.realtime && !NETWORK.realtime.keyless
-      ? {
-          en: `~ scheduled time. Add a ${NETWORK.operator} key for real time.`,
-          fr: `~ horaire prévu. Ajoutez une clé ${NETWORK.operator} pour le temps réel.`,
-        }
-      : { en: '~ scheduled time.', fr: '~ horaire prévu.' };
+  // One caption fits next to the heading (the core drops a third text), and the
+  // data's mention always ends it. Before the mention: what is missing, which
+  // matters more than what the "~" means, cut to the length of a caption.
+  // An open feed needs no key: its scheduled times are the trips it does
+  // not track (yet), which no key would change.
+  const note =
+    incomplete ??
+    (scheduled
+      ? NETWORK.realtime && !NETWORK.realtime.keyless
+        ? {
+            en: `~ scheduled time. Add a ${NETWORK.operator} key for real time.`,
+            fr: `~ horaire prévu. Ajoutez une clé ${NETWORK.operator} pour le temps réel.`,
+          }
+        : { en: '~ scheduled time.', fr: '~ horaire prévu.' }
+      : null);
   components.push({
     type: 'text',
     variant: WIDGET_TEXT_VARIANTS.CAPTION,
-    text: scheduled ? withAttribution(note, CAPTION_MAX) : NETWORK.attributionShort,
+    text: note ? withAttribution(note, CAPTION_MAX) : NETWORK.attributionShort,
   });
   return { ttl_seconds: TTL_SECONDS[WIDGET_KEYS.DEPARTURES], components };
 }
@@ -214,8 +219,8 @@ export function departuresContent(name, departures) {
 function routeLabel(departure, max) {
   const direction = departure.headsign ? ` → ${departure.headsign}` : '';
   return {
-    en: truncate(`Route ${departure.route}${direction}`, max),
-    fr: truncate(`Ligne ${departure.route}${direction}`, max),
+    en: truncate(`Route ${shownRoute(departure)}${direction}`, max),
+    fr: truncate(`Ligne ${shownRoute(departure)}${direction}`, max),
   };
 }
 
@@ -393,8 +398,8 @@ function latestReading(blueprint, config, widgetKey) {
 const RAW_WIDGETS = {
   async [WIDGET_KEYS.DEPARTURES](gladys, { settings, config }) {
     const blueprint = findSelectedBlueprint(gladys, settings.stop, config, STOP_TYPE);
-    const departures = await latestReading(blueprint, config, WIDGET_KEYS.DEPARTURES);
-    return departuresContent(deviceName(gladys, blueprint, config), departures);
+    const board = await latestReading(blueprint, config, WIDGET_KEYS.DEPARTURES);
+    return departuresContent(deviceName(gladys, blueprint, config), board);
   },
 
   async [WIDGET_KEYS.LINE_STATUS](gladys, { config }) {
@@ -444,7 +449,7 @@ export const WIDGETS = Object.fromEntries(
         if (err instanceof DeviceSelectionError) {
           return messageContent(TTL_SECONDS[key], err.userMessage);
         }
-        if (err instanceof RealtimeApiError && err.userMessage) {
+        if (err.userMessage) {
           logger.warn(`Widget ${key} failed: ${err.message}`);
           return messageContent(TTL_SECONDS[key], err.userMessage);
         }

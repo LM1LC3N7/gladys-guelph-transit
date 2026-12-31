@@ -9,14 +9,17 @@ import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { createFakeGladys } from './helpers/fakeGladys.js';
 import { restoreFetch, stubFetch } from './helpers/stubFetch.js';
-import { alertsFeed, lineAlert } from './helpers/fixtures.js';
+import { alertsFeed, lineAlert, stopTimesPayload } from './helpers/fixtures.js';
 import { encodeFeed } from './helpers/gtfsRealtimeEncoder.js';
 import { normalizeConfig } from '../src/config.js';
 import { clearReadings } from '../src/devices/readings.js';
-import { clearRealtimeCache } from '../src/api/realtime.js';
+import { clearRealtimeCache, FEED_REFUSED_MESSAGE } from '../src/api/realtime.js';
+import { clearBoardMemory, TIMETABLE_MISSING } from '../src/api/board.js';
+import { clearTransitousCache } from '../src/api/transitous.js';
 import { departuresContent } from '../src/widgets/index.js';
 import { truncate, WIDGETS } from '../src/widgets/index.js';
 import { NETWORK } from '../src/network.js';
+import { stopByCode } from '../src/api/stops.js';
 
 const TRIP_UPDATES_PATH = new URL(NETWORK.realtime.tripUpdatesUrl).pathname;
 const ALERTS_PATH = new URL(NETWORK.realtime.alertsUrl).pathname;
@@ -26,6 +29,7 @@ const config = normalizeConfig({ stops: '103', language: 'fr' });
 function routes(extra = {}) {
   const now = Math.floor(Date.now() / 1000);
   return {
+    '/v5/stoptimes': stopTimesPayload(Date.now(), [{ minutes: 100.5, tripId: 'P' }]),
     [TRIP_UPDATES_PATH]: encodeFeed({
       timestamp: now,
       entities: Array.from({ length: 12 }, (_, index) => ({
@@ -52,6 +56,8 @@ function assertValid(content) {
 beforeEach(() => {
   clearReadings();
   clearRealtimeCache();
+  clearTransitousCache();
+  clearBoardMemory();
 });
 afterEach(() => restoreFetch());
 
@@ -65,8 +71,52 @@ test('the departures board is valid and capped', async () => {
   const board = content.components.find((component) => component.type === 'status');
   assert.equal(board.items.length, 8);
   assert.equal(board.items[3].color, 'warning');
-  // The licence's mention closes the card.
+  // Every bus listed is tracked: only the licence's mention closes the card.
+  assert.equal(content.components.at(-2), board);
   assert.equal(content.components.at(-1).text.en, 'Data: City of Guelph (OGL)');
+});
+
+test('the board says what it misses, and what is not known is never "no departure"', async () => {
+  const ask = () =>
+    WIDGETS.departures(createFakeGladys(), {
+      settings: { stop: 'transit-stop:103' },
+      config,
+    });
+  const down = { '/v5/stoptimes': { status: 503, body: '' } };
+  stubFetch(routes(down));
+  const partial = await ask();
+  assertValid(partial);
+  // Cut to a caption, the mention whole.
+  const caption = partial.components.at(-1).text;
+  assert.match(caption.en, /^Incomplete list: .*… Data: City of Guelph \(OGL\)$/);
+  assert.match(caption.fr, /^Liste incomplète : .*… Données : Ville de Guelph \(OGL\)$/);
+  assert.ok(caption.en.length <= 80 && caption.fr.length <= 80);
+  clearReadings();
+  clearRealtimeCache();
+  restoreFetch();
+  const now = Math.floor(Date.now() / 1000);
+  stubFetch(routes({ ...down, [TRIP_UPDATES_PATH]: encodeFeed({ timestamp: now }) }));
+  const unknown = await ask();
+  assertValid(unknown);
+  assert.deepEqual(unknown.components[0].text, TIMETABLE_MISSING.nothing);
+  assert.doesNotMatch(JSON.stringify(unknown), /No upcoming|Aucun passage/);
+});
+
+test('a stop without real time says that its timetable is not answering', async (t) => {
+  // No such stop at MiWay: one made of a plain stop, for its sisters.
+  const stop = stopByCode('103');
+  t.after(() => {
+    stop.scheduleOnly = false;
+  });
+  stop.scheduleOnly = true;
+  stubFetch(routes({ '/v5/stoptimes': { status: 503, body: '' } }));
+  const content = await WIDGETS.departures(createFakeGladys(), {
+    settings: { stop: 'transit-stop:103' },
+    config,
+  });
+  assertValid(content);
+  assert.match(content.components[0].text.en, /timetable service \(Transitous\) is not answering/);
+  assert.match(content.components[0].text.fr, /Transitous\) ne répond pas/);
 });
 
 test('the line card is valid, and truncates a long message to the budget', async () => {
@@ -92,7 +142,7 @@ test('failures become a card that says what is wrong', async () => {
   });
   assertValid(refused);
   // An open feed: nothing about a key.
-  assert.match(refused.components[0].text.en, /could not be read right now/);
+  assert.deepEqual(refused.components[0].text, FEED_REFUSED_MESSAGE);
 
   const unset = await WIDGETS.departures(createFakeGladys(), { settings: {}, config });
   assertValid(unset);
@@ -127,9 +177,10 @@ test('truncate', () => {
 
 test('a scheduled board is grey, marked "~", and asks for no key', () => {
   const now = Math.floor(Date.now() / 1000);
-  const content = departuresContent('Arrêt', [
-    { route: '99', headsign: 'Downtown', minutes: 5, time: now + 300, realtime: false },
-  ]);
+  const departures = [
+    { route: '1', headsign: 'Downtown', minutes: 5, time: now + 300, realtime: false },
+  ];
+  const content = departuresContent('Arrêt', { departures, incomplete: null });
   assertValid(content);
   const board = content.components.find((component) => component.type === 'status');
   assert.equal(board.items[0].color, 'neutral');
@@ -138,10 +189,25 @@ test('a scheduled board is grey, marked "~", and asks for no key', () => {
     content.components.at(-1).text.fr,
     '~ horaire prévu. Données : Ville de Guelph (OGL)',
   );
+  // Neither source names the route.
+  const unnamed = departuresContent('Arrêt', {
+    departures: [{ ...departures[0], route: '' }],
+    incomplete: null,
+  });
+  assert.deepEqual(unnamed.components[1].label, {
+    en: 'Route ? → Downtown',
+    fr: 'Ligne ? → Downtown',
+  });
+  // The core drops a third text: one caption, what is missing first.
+  const partial = departuresContent('Arrêt', { departures, incomplete: TIMETABLE_MISSING.partial });
+  assertValid(partial);
+  const texts = partial.components.filter((component) => component.type === 'text');
+  assert.match(texts.at(-1).text.en, /^Incomplete list: .* Data: City of Guelph \(OGL\)$/);
+  assert.equal(texts.length, 2);
 });
 
 test('an empty board says so', () => {
-  const content = departuresContent('Arrêt', []);
+  const content = departuresContent('Arrêt', { departures: [], incomplete: null });
   assertValid(content);
   assert.match(content.components[1].text.fr, /Aucun passage/);
   assert.match(content.components[1].text.en, /Data: City of Guelph \(OGL\)$/);

@@ -4,7 +4,8 @@ External integration for [Gladys Assistant](https://gladysassistant.com) that
 brings the buses of Guelph Transit (the bus service of the City of Guelph, Ontario) into
 your smart home:
 
-- **next Guelph bus departures in real time** for every stop;
+- **next Guelph bus departures in real time** for every stop, completed with the
+  timetable for the buses Guelph Transit does not announce yet;
 - **status of the 99 Mainline**, from the Guelph Transit service alerts
   (detours and stop closures).
 
@@ -26,13 +27,13 @@ User documentation: [français](docs/fr.md) · [English](docs/en.md).
 
 ## What you get in Gladys
 
-| Kind                  | Content                                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------- |
-| Devices               | one per stop (minutes to wait, route, summary), one for the Mainline (status + message) |
-| Dashboard widgets     | departures board, Mainline status                                                       |
-| Scene triggers        | departure approaching (1–15 min), line disrupted / restored / notice                    |
-| Scene actions         | read the next departures of a stop, read the status of the line                         |
-| Configuration buttons | find a stop by name or number                                                           |
+| Kind                  | Content                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------- |
+| Devices               | one per stop (minutes to wait, route, summary), one for the Mainline (status + message)              |
+| Dashboard widgets     | departures board, Mainline status                                                                    |
+| Scene triggers        | departure approaching (1–15 min), tracked live or also scheduled, line disrupted / restored / notice |
+| Scene actions         | read the next departures of a stop, read the status of the line                                      |
+| Configuration buttons | find a stop by name or number                                                                        |
 
 Requires Gladys **5.3.0** or later.
 
@@ -56,13 +57,21 @@ Requires Gladys **5.3.0** or later.
 - **Departures**: the Guelph Transit GTFS-Realtime TripUpdates
   (`glphprdtmgtfs.glphtrpcloud.com/tmgtfsrealtimewebservice/tripupdate/tripupdates.pb`,
   open, no key, rebuilt every 5 to 10 s), read every 30 s by default for
-  every watched stop at once, never under 27 s.
+  every watched stop at once, never under 27 s. It only holds the trips under way or about to start
+  (about 15 to 30 minutes before).
+- **The timetable** completes them (`src/api/board.js`), marked "~": one bus is one
+  departure, paired by trip_id. It comes from
+  [Transitous](https://transitous.org/sources/), one request per watched stop every
+  half hour (48 a day; up to four times that for a rare route filtered at a busy
+  terminal). Not answering, or not covering today: the list is said incomplete, and
+  an empty one unknown, never "no departure". 999 means no departure, neither
+  tracked nor scheduled, in the next 999 minutes.
 - **Line status**: the Guelph Transit GTFS-Realtime service alerts
   (`alert/alerts.pb`), every 2 minutes. Guelph Transit names each detour and
   stop closure by its route and the stops it closes: such an alert is a
   notice on the line. An alert naming a route no table knows makes the line
   `unknown`, not `normal`.
-- **Directions and stop descriptions**: [Transitous](https://transitous.org/sources/).
+- **Directions and stop descriptions**: the same timetable, kept for a day.
 - **Politeness**: a User-Agent naming the integration, one request at a time
   per feed and one read of each feed per interval whatever the number of
   stops (the City's terms ask for no concurrency and 5 requests per second at
@@ -118,9 +127,10 @@ architecture and the conventions.
   [Terms of Use](https://explore.guelph.ca/pages/terms-of-use) of the City's
   open data site apply to the transit feeds. The statement also closes the
   status line of the integration.
-- Directions and stop descriptions: [Transitous](https://transitous.org/sources/)
-  (free community service; the integration sends a User-Agent naming it and
-  caches every description for a day).
+- Timetable, directions and stop descriptions:
+  [Transitous](https://transitous.org/sources/) (free community service; the
+  integration sends a User-Agent naming it, keeps a timetable half an hour and a
+  description a day).
 - Code: Apache License 2.0. Parts of `src/devices/` are adapted from
   [prohand/gladys-transport-commun-lyonnais](https://github.com/prohand/gladys-transport-commun-lyonnais)
   (Apache-2.0), see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

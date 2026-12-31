@@ -22,7 +22,7 @@ import {
   routeLabel as gtfsRouteLabel,
   zipEntries,
 } from '../scripts/update-stops.mjs';
-import { tidyName } from '../src/network.js';
+import { NETWORK, tidyName } from '../src/network.js';
 
 test('a stop code gives its name, its position and its GTFS stop_ids', () => {
   const stop = stopByCode('103');
@@ -62,6 +62,22 @@ test('route ids become the labels riders use', () => {
   assert.equal(normalizeRoute(' 01 '), '1');
   assert.equal(normalizeRoute('0'), '0');
   assert.equal(normalizeRoute('x ind'), 'X IND');
+});
+
+test('a route id of the feed is looked up in the table only', () => {
+  assert.equal(routeLabel('constructor'), null);
+  assert.equal(routeLabel('toString'), null);
+});
+
+test('what a sister network says of its routes', (t) => {
+  const own = { routeLabel: NETWORK.routeLabel, keepRouteZeros: NETWORK.keepRouteZeros };
+  t.after(() => Object.assign(NETWORK, own));
+  // Hamilton, Guelph: the table of the day first, then the one shipped.
+  NETWORK.routeLabel = (id) => (id === '5829' ? '10' : null);
+  assert.deepEqual(['5829', '1', 'nope'].map(routeLabel), ['10', '1', null]);
+  // Rome: "05" and "5" are two lines.
+  NETWORK.keepRouteZeros = true;
+  assert.equal(normalizeRoute(' 05b '), '05B');
 });
 
 test('the stops near a point come closest first, within the radius', () => {
